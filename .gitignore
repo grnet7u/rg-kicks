@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.claude/settings.local.json
+CLAUDE.local.md
+.vercel/
+supabase/.temp/
+supabase/.branches/
