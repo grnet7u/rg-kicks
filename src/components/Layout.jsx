@@ -6,7 +6,7 @@ const button = 'min-h-11 rounded-full border border-line px-4 text-sm font-mediu
 
 export default function Layout() {
   const { t, lang, isDark, toggleLang, toggleTheme } = usePreferences();
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
@@ -29,6 +29,7 @@ export default function Layout() {
           <nav className="flex gap-2" aria-label="Main">
             <NavLink to="/" end className={navClass}>{t('nav.home')}</NavLink>
             <NavLink to="/shop" className={navClass}>{t('nav.shop')}</NavLink>
+            {isAdmin && <NavLink to="/admin" className={navClass}>{t('nav.admin')}</NavLink>}
             {!authLoading && (
               <NavLink to={user ? '/account' : '/sign-in'} className={navClass}>{user ? t('nav.account') : t('nav.signIn')}</NavLink>
             )}
