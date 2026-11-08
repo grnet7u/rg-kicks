@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+/* Monochrome tokens. light-dark() follows html's color-scheme (OS default or saved choice). */
+@theme {
+  --color-page: light-dark(#eef0f3, #0b0c0f);
+  --color-surface: light-dark(#ffffff, #17181c);
+  --color-ink: light-dark(#0d0e10, #f5f6f8);
+  --color-muted: light-dark(#5b5f66, #a3a7ae);
+  --color-line: light-dark(rgb(13 14 16 / 0.1), rgb(255 255 255 / 0.12));
+  --color-inverse: light-dark(#ffffff, #0d0e10);
+  --color-glass: light-dark(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.06));
+  --color-glass-strong: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.1));
+  --color-glass-edge: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.14));
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  min-height: 100svh;
+  color: var(--color-ink);
+  background-color: var(--color-page);
+  /* soft white/grey glows + a fine grid that fades out: the "futuristic" backdrop */
+  background-image:
+    radial-gradient(60rem 40rem at 85% -10%, light-dark(#ffffff, rgb(255 255 255 / 0.09)), transparent 60%),
+    radial-gradient(50rem 35rem at -10% 30%, light-dark(#ffffff, rgb(255 255 255 / 0.05)), transparent 60%),
+    radial-gradient(40rem 30rem at 60% 110%, light-dark(#dfe3e8, rgb(255 255 255 / 0.04)), transparent 60%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(light-dark(rgb(13 14 16 / 0.05), rgb(255 255 255 / 0.05)) 1px, transparent 1px),
+    linear-gradient(90deg, light-dark(rgb(13 14 16 / 0.05), rgb(255 255 255 / 0.05)) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
+}
+
+/* Frosted panel used by header, cards, filters and forms. */
+@utility glass {
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-edge);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 1px 0 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.06)) inset,
+    0 12px 40px -16px light-dark(rgb(13 14 16 / 0.18), rgb(0 0 0 / 0.6));
+}
+
+@utility glass-strong {
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-glass-edge);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: transform 150ms, box-shadow 150ms, background-color 150ms, opacity 150ms;
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:not(:disabled):active { transform: scale(0.98); }
+}
+
+@utility btn-primary {
+  background: var(--color-ink);
+  color: var(--color-inverse);
+  box-shadow: 0 8px 24px -10px light-dark(rgb(13 14 16 / 0.6), rgb(255 255 255 / 0.45));
+  &:not(:disabled):hover { box-shadow: 0 10px 30px -8px light-dark(rgb(13 14 16 / 0.7), rgb(255 255 255 / 0.6)); }
+}
+
+@utility btn-ghost {
+  background: var(--color-glass);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(12px);
+  &:not(:disabled):hover { background: var(--color-glass-strong); }
+}
+
+/* Small uppercase mono label, e.g. "EU 42" or section eyebrows. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
