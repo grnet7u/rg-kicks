@@ -1,0 +1,57 @@
+// Browser-facing checkout. Authenticates the caller, then lets the create_checkout SQL
+// transaction price, reserve and save the order. Plain JavaScript in a .ts file (Deno default).
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*', // auth is the bearer token, not cookies
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+// Error codes raised by create_checkout that the customer can fix.
+const CLIENT_ERRORS = {
+  bad_request: 400, bad_district: 400, bad_address: 400, bad_phone: 400, bad_items: 400,
+  variant_unavailable: 409, insufficient_stock: 409, request_key_reused: 409,
+};
+
+const admin = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  const token = req.headers.get('Authorization')?.replace(/^Bearer /, '');
+  const { data: auth, error: authError } = token ? await admin.auth.getUser(token) : { data: null, error: true };
+  if (authError || !auth?.user) return json({ error: 'unauthorized' }, 401);
+
+  let body;
+  try { body = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
+  const { requestKey, items, district, address, phone } = body ?? {};
+  if (typeof requestKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(requestKey) || !Array.isArray(items)) {
+    return json({ error: 'bad_request' }, 400);
+  }
+
+  // Only IDs and quantities go to the database; any client price is dropped here.
+  const { data, error } = await admin.rpc('create_checkout', {
+    p_user: auth.user.id,
+    p_request_key: requestKey,
+    p_items: items.map((i) => ({ variantId: i?.variantId, qty: i?.qty })),
+    p_district: district,
+    p_address: address,
+    p_phone: typeof phone === 'string' ? phone.replace(/\s/g, '') : phone,
+  });
+  if (error) {
+    const code = Object.keys(CLIENT_ERRORS).find((c) => error.message?.includes(c));
+    if (code) return json({ error: code }, CLIENT_ERRORS[code]);
+    console.error('create_checkout failed', error.code); // no customer data in logs
+    return json({ error: 'server_error' }, 500);
+  }
+
+  const [order] = data;
+  // shortcut: Bonum invoice creation is not wired yet (no sandbox credentials), so the payment
+  // stays 'initiating' and no payment URL is returned; add the invoice call here once Phase 0 is done.
+  return json({ orderId: order.order_id, totalMnt: order.total_mnt, created: order.created, paymentUrl: null });
+});
