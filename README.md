@@ -32,9 +32,12 @@ Docker Desktop асаалттай байх ёстой. Migration болон `sup
 ```powershell
 npx.cmd supabase start      # анх удаа image татахад хэдэн минут болно
 npx.cmd supabase status     # API URL, publishable (anon) key-г харуулна
-npx.cmd supabase db reset   # schema + 8 демо бүтээгдэхүүнийг дахин үүсгэнэ
+npx.cmd supabase db reset   # schema + 10 демо бүтээгдэхүүнийг дахин үүсгэнэ
+npm.cmd run demo:users      # демо админ + 2 хэрэглэгч (тус бүр 1 хүлээгдэж буй захиалга)
 npm.cmd test                # RLS шалгалт локал stack ажиллаж байвал автоматаар явна
 ```
+
+**Демо бүртгэлүүд.** `npm.cmd run demo:users` нь зөвхөн локал stack дээр `admin@rgkicks.test`, `customer1@rgkicks.test`, `customer2@rgkicks.test`-ийг үүсгэнэ (эсвэл нууц үгийг шинэчилнэ). Нууц үгс `.demo-accounts.local` файлд хадгалагдана. Энэ файл git-д орохгүй. `db reset` хийсний дараа дахин ажиллуулна.
 
 Баталгаажуулах имэйлүүд локал Mailpit (`http://127.0.0.1:54324`) дээр ирнэ.
 
