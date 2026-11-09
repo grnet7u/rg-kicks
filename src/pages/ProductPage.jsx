@@ -6,6 +6,9 @@ import Status from '../components/Status.jsx';
 import { fetchProduct } from '../features/catalog/api.js';
 import { Price, ProductImage } from '../features/catalog/ProductCard.jsx';
 import Ratings from '../features/catalog/Ratings.jsx';
+import ReviewVideo from '../features/catalog/ReviewVideo.jsx';
+import SizeGuide from '../features/catalog/SizeGuide.jsx';
+import { sizeRow } from '../features/catalog/sizeGuide.js';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
 
@@ -38,7 +41,10 @@ export default function ProductPage() {
             <p className="text-muted">{lang === 'mn' ? product.description_mn : product.description_en}</p>
 
             <fieldset className="grid gap-3">
-              <legend className="mb-2 font-medium">{t('product.size')}</legend>
+              <legend className="mb-2 flex w-full flex-wrap items-center justify-between gap-2 font-medium">
+                <span>{t('product.size')}</span>
+                <SizeGuide variants={product.product_variants} selectedId={variantId} onPick={setVariantId} />
+              </legend>
               <div className="grid grid-cols-4 gap-2">
                 {product.product_variants.map((v) => (
                   <label key={v.id} className={`relative grid min-h-12 place-items-center rounded-xl border text-sm has-[:focus-visible]:outline-2 ${
@@ -46,7 +52,10 @@ export default function ProductPage() {
                       : variantId === v.id ? 'border-ink bg-ink text-inverse' : 'cursor-pointer border-line hover:border-ink'}`}>
                     <input type="radio" name="size" value={v.id} disabled={v.stock === 0}
                       checked={variantId === v.id} onChange={() => setVariantId(v.id)} className="sr-only" />
-                    {Number(v.size_eu)}
+                    <span className="grid justify-items-center leading-tight">
+                      <span>{Number(v.size_eu)}</span>
+                      {sizeRow(v.size_eu) && <span className="text-[0.7rem] opacity-70">US {sizeRow(v.size_eu).usM}</span>}
+                    </span>
                     <span className="sr-only">{v.stock === 0 ? t('product.soldOut') : t('product.inStock', { n: v.stock })}</span>
                   </label>
                 ))}
@@ -65,6 +74,7 @@ export default function ProductPage() {
               <a href={product.source_url} target="_blank" rel="noreferrer" className="w-fit text-sm underline">{t('product.source')}</a>
             )}
             <Ratings rating={product.rating} />
+            <ReviewVideo product={product} />
           </div>
         </article>
       )}

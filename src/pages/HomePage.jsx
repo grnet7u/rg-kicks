@@ -6,6 +6,7 @@ import { formatMnt, parseFilters } from '../features/catalog/filters.js';
 import { averageRating, homeSections } from '../features/catalog/home.js';
 import ProductCard, { Price, ProductImage } from '../features/catalog/ProductCard.jsx';
 import ShoeArt from '../features/catalog/ShoeArt.jsx';
+import UpcomingReleases from '../features/catalog/UpcomingReleases.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
 
@@ -109,6 +110,8 @@ export default function HomePage() {
           )}
         </Status>
       </section>
+
+      <UpcomingReleases />
 
       {s && s.topRated.length > 0 && (
         <section aria-labelledby="top-rated" className="grid gap-4">

@@ -87,3 +87,37 @@ test('home sections pick the top-rated hero, sale items, heights and collections
   assert.deepEqual(s.sizeRange, [40, 45]);
   assert.equal(homeSections([]).hero, null);
 });
+
+test('review video links match the database check and embed without cookies', async () => {
+  const { embedUrl, isReviewUrl, youtubeId } = await import('../src/features/catalog/video.js');
+  assert.equal(youtubeId('https://www.youtube.com/watch?v=0UOEzxiw1DY'), '0UOEzxiw1DY');
+  assert.equal(youtubeId('https://youtu.be/0UOEzxiw1DY'), '0UOEzxiw1DY');
+  for (const bad of ['http://www.youtube.com/watch?v=0UOEzxiw1DY', 'https://evil.com/watch?v=0UOEzxiw1DY', 'https://www.youtube.com/watch?v=short', null]) {
+    assert.equal(youtubeId(bad), null);
+  }
+  assert.equal(isReviewUrl('https://www.youtube.com/watch?v=0UOEzxiw1DY&t=5'), false);
+  assert.equal(embedUrl('0UOEzxiw1DY'), 'https://www.youtube-nocookie.com/embed/0UOEzxiw1DY');
+});
+
+test('SNKRS releases: status follows the date, only nike.com/launch links, upcoming sorted first', async () => {
+  const { KOBE_RELEASES, releaseStatus, sortReleases } = await import('../src/features/catalog/releases.js');
+  assert.equal(KOBE_RELEASES.length, 5);
+  assert.ok(KOBE_RELEASES.every((r) => /^https:\/\/www\.nike\.com\/launch\/t\/[a-z0-9-]+$/.test(r.url) && /^Kobe/.test(r.name)));
+  assert.equal(releaseStatus({ date: '2026-11-11' }, '2026-11-09'), 'upcoming');
+  assert.equal(releaseStatus({ date: '2026-11-11' }, '2026-11-11'), 'released');
+  assert.equal(releaseStatus({ date: null }, '2026-11-09'), 'listed');
+  const order = sortReleases([{ date: null }, { date: '2026-11-18' }, { date: '2026-01-01' }, { date: '2026-11-11' }], '2026-11-09');
+  assert.deepEqual(order.map((r) => r.date), ['2026-11-11', '2026-11-18', null, '2026-01-01']);
+});
+
+test('Nike size guide converts EU sizes and finds a size from foot length (size up between sizes)', async () => {
+  const { findSize, footCm, sizeRow } = await import('../src/features/catalog/sizeGuide.js');
+  assert.deepEqual([sizeRow(42).usM, sizeRow('42').uk, sizeRow(42).usW, sizeRow(42).cmjp], [8.5, 7.5, 10, 26.5]);
+  assert.equal(footCm(sizeRow(41)), 25.4); // 10 in
+  assert.equal(findSize(25.4).eu, 41);      // exact fit
+  assert.equal(findSize(25.5).eu, 42);      // between 41 (25.4) and 42 (25.9): size up
+  assert.equal(findSize(20).eu, 40);        // smaller than the chart: smallest size
+  assert.equal(findSize(30), null);         // longer than the chart
+  assert.equal(findSize('abc'), null);
+  assert.equal(sizeRow(39), null);
+});
