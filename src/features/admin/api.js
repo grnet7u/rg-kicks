@@ -73,3 +73,27 @@ export async function deleteImage(image) {
   await run(supabase.from('product_images').delete().eq('id', image.id));
   await supabase.storage.from(BUCKET).remove([image.storage_path]);
 }
+
+// Admin-only RPC (checks is_admin() in SQL); includes emails from auth.users.
+export const fetchCustomers = () => run(supabase.rpc('admin_customers'));
+
+// RLS lets admins read every order. Newest first.
+export async function fetchAllOrders() {
+  return run(supabase.from('orders')
+    .select('id, user_id, created_at, total_mnt, delivery_fee_mnt, payment_status, fulfillment_status, district, order_items(id, product_name, size_eu, quantity, unit_price_mnt)')
+    .order('created_at', { ascending: false }));
+}
+
+// Stock per size plus how many units open or paid orders hold (failed/expired orders released theirs).
+export async function fetchInventory() {
+  const [variants, items] = await Promise.all([
+    run(supabase.from('product_variants')
+      .select('id, size_eu, stock, product:products!inner(id, name, status, price_mnt)')
+      .order('product_id', { ascending: false }).order('size_eu')),
+    run(supabase.from('order_items').select('variant_id, quantity, order:orders!inner(payment_status)')
+      .in('order.payment_status', ['pending', 'paid'])),
+  ]);
+  const held = new Map();
+  for (const i of items) held.set(i.variant_id, (held.get(i.variant_id) ?? 0) + i.quantity);
+  return variants.map((v) => ({ ...v, held: held.get(v.id) ?? 0 }));
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Notice } from '../components/Field.jsx';
+import { useToast } from '../components/Toast.jsx';
 import Icon from '../components/Icon.jsx';
 import Status from '../components/Status.jsx';
 import { deleteProduct, fetchAdminProducts, setProductStatus } from '../features/admin/api.js';
@@ -13,12 +14,14 @@ export default function AdminProductsPage() {
   const products = useAsync(fetchAdminProducts, 'admin-products');
   const [confirmId, setConfirmId] = useState(null);
   const [message, setMessage] = useState({ tone: 'info', text: '' });
+  const toast = useToast();
 
   async function act(action, okKey) {
     setConfirmId(null);
     try {
       await action();
-      setMessage({ tone: 'info', text: t(okKey) });
+      setMessage({ tone: 'info', text: '' });
+      toast(t(okKey));
     } catch (error) {
       // 23503: a variant is referenced by an order, so keep the product and archive it instead
       setMessage({ tone: 'error', text: t(error?.code === '23503' ? 'admin.err.inOrders' : 'state.error') });
