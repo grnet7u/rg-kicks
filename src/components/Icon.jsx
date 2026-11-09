@@ -34,6 +34,8 @@ const paths = {
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   zap: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
   chat: <path d="M4 5h16v11H9l-5 4V5Z" />,
+  facebook: <><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M15.5 7.5H14a2 2 0 0 0-2 2V21M9 12.5h6" /></>,
+  instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" /></>,
 };
 
 export default function Icon({ name, size = 18, className = '', label }) {

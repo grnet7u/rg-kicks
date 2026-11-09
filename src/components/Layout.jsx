@@ -7,6 +7,10 @@ import { usePreferences } from '../lib/preferences.jsx';
 import Icon from './Icon.jsx';
 
 // Icon buttons carry their text in aria-label (screen readers) and title (hover tooltip).
+const SOCIAL = [
+  ['facebook', 'Facebook', 'https://www.facebook.com/Garnett1027/'],
+  ['instagram', 'Instagram', 'https://www.instagram.com/grnet7u/'],
+];
 const iconButton = 'relative grid size-11 place-items-center rounded-full border border-line hover:bg-ink/5';
 
 export default function Layout() {
@@ -76,6 +80,16 @@ function Footer() {
         <div className={column}>
           <p className="text-lg font-bold tracking-tight">R&amp;G kicks</p>
           <p className="text-muted">{t('footer.about')}</p>
+          <ul className="mt-1 flex gap-2" aria-label={t('footer.social')}>
+            {SOCIAL.map(([icon, name, href]) => (
+              <li key={icon}>
+                <a href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={t('footer.openIn', { name })}
+                  className="grid size-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-inverse">
+                  <Icon name={icon} size={20} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <nav aria-label={t('footer.shop')} className={column}>
           <p className="eyebrow">{t('footer.shop')}</p>
