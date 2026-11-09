@@ -115,6 +115,30 @@ describe('RLS on the local stack', { skip: !stack && 'local Supabase not running
     assert.equal(id.error?.code, '42501');
   });
 
+  test('ratings are public to read and admin-only to write', async () => {
+    const { data } = await visitor.from('product_ratings').select('product_id, traction, source_label');
+    assert.ok(data.length >= 8);
+    assert.ok(data.every((r) => r.source_label === 'demo'));
+    const target = data[0].product_id;
+    await users.a.client.from('product_ratings').update({ traction: 1 }).eq('product_id', target);
+    const { data: after } = await visitor.from('product_ratings').select('traction').eq('product_id', target).single();
+    assert.notEqual(after.traction, 1);
+    const own = await users.admin.client.from('product_ratings').update({ traction: data[0].traction }).eq('product_id', target).select();
+    assert.equal(own.data.length, 1);
+  });
+
+  test('only admin lists customers with emails', async () => {
+    const { data, error } = await users.admin.client.rpc('admin_customers');
+    assert.ifError(error);
+    const a = data.find((c) => c.id === users.a.id);
+    assert.match(a.email, /@example\.test$/);
+    assert.equal(a.order_count, 1);
+    assert.equal(a.paid_total_mnt, 0); // the test order is pending, so no revenue
+    assert.equal(data.find((c) => c.id === users.admin.id).role, 'admin');
+    assert.equal((await users.a.client.rpc('admin_customers')).error?.code, '42501');
+    assert.ok((await visitor.rpc('admin_customers')).error);
+  });
+
   test('admin reads all orders and runs product CRUD', async () => {
     const db = users.admin.client;
     const { data: orders } = await db.from('orders').select('id').in('id', [users.a.orderId, users.b.orderId]);
@@ -137,6 +161,12 @@ describe('RLS on the local stack', { skip: !stack && 'local Supabase not running
     const text = new Blob(['x'], { type: 'text/plain' });
     const wrongType = await users.admin.client.storage.from('product-images').upload(`products/rls-test/${randomUUID()}.png`, text);
     assert.ok(wrongType.error);
-    await service.storage.from('product-images').remove([path]);
+
+    // remove() reports what it deleted; an empty list means the file was silently kept.
+    const customerRemove = await users.a.client.storage.from('product-images').remove([path]);
+    assert.deepEqual(customerRemove.data ?? [], []);
+    const adminRemove = await users.admin.client.storage.from('product-images').remove([path]);
+    assert.ifError(adminRemove.error);
+    assert.equal(adminRemove.data.length, 1);
   });
 });

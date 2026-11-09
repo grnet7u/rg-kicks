@@ -33,6 +33,7 @@ const paths = {
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   zap: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
+  chat: <path d="M4 5h16v11H9l-5 4V5Z" />,
 };
 
 export default function Icon({ name, size = 18, className = '', label }) {

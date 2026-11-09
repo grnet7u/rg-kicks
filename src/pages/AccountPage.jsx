@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Field, Notice, primaryButton } from '../components/Field.jsx';
 import Status from '../components/Status.jsx';
+import { useToast } from '../components/Toast.jsx';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import { fetchProfile, saveProfile, signOut, validPhone } from '../features/auth/api.js';
 import { usePreferences } from '../lib/preferences.jsx';
@@ -11,6 +12,7 @@ export default function AccountPage() {
   const { t } = usePreferences();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const location = useLocation();
   const profile = useAsync(() => fetchProfile(user.id), user.id);
   const [state, setState] = useState({ busy: false, error: '', info: location.state?.notice ? t(location.state.notice) : '' });
@@ -26,7 +28,8 @@ export default function AccountPage() {
     setState({ busy: true, error: '', info: '' });
     try {
       await saveProfile(user.id, values);
-      setState({ busy: false, error: '', info: t('account.saved') });
+      setState({ busy: false, error: '', info: '' });
+      toast(t('account.saved'));
     } catch {
       setState({ busy: false, error: t('state.error'), info: '' });
     }
@@ -44,7 +47,8 @@ export default function AccountPage() {
         <p className="text-muted">{user.email}</p>
       </div>
       <Status status={profile.status} retry={profile.retry}>
-        {profile.status === 'loading' ? <p>{t('state.loading')}</p> : (
+        {/* Status children are built even in the error state, so guard on data, not status */}
+        {!profile.data ? <p>{t('state.loading')}</p> : (
           <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-line bg-surface p-5">
             <Notice tone="error">{state.error}</Notice>
             <Notice>{state.info}</Notice>
@@ -55,6 +59,7 @@ export default function AccountPage() {
         )}
       </Status>
       <div className="flex flex-wrap gap-4 text-sm">
+        <Link to="/orders" className="underline">{t('orders.title')}</Link>
         <Link to="/reset-password" className="underline">{t('auth.changePassword')}</Link>
         <button type="button" onClick={leave} className="underline">{t('auth.signOut')}</button>
       </div>

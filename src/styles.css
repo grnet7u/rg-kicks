@@ -43,6 +43,43 @@ body::before {
   mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
 }
 
+/* Half-court line art (center circle, key, three-point arc). The SVG is only a mask, so the
+   lines take the theme's ink color in both light and dark mode. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--color-ink);
+  opacity: 0.06;
+  --court: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 940 500' fill='none' stroke='black' stroke-width='3'%3E%3Crect x='2' y='2' width='936' height='496'/%3E%3Cline x1='470' y1='2' x2='470' y2='498'/%3E%3Ccircle cx='470' cy='250' r='60'/%3E%3Ccircle cx='470' cy='250' r='20'/%3E%3Crect x='2' y='170' width='190' height='160'/%3E%3Ccircle cx='192' cy='250' r='60'/%3E%3Cpath d='M2 30H140A237 237 0 0 1 140 470H2'/%3E%3Crect x='748' y='170' width='190' height='160'/%3E%3Ccircle cx='748' cy='250' r='60'/%3E%3Cpath d='M938 30H800A237 237 0 0 0 800 470H938'/%3E%3C/svg%3E");
+  mask: var(--court) center 62% / min(1400px, 150vw) auto no-repeat;
+  -webkit-mask: var(--court) center 62% / min(1400px, 150vw) auto no-repeat;
+}
+
+/* Slowly drifting light glows behind the content. */
+#root {
+  isolation: isolate;
+}
+#root::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(28rem 28rem at 20% 30%, light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.07)), transparent 70%),
+    radial-gradient(22rem 22rem at 80% 70%, light-dark(rgb(200 205 214 / 0.55), rgb(160 170 190 / 0.08)), transparent 70%);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes drift {
+  to { transform: translate3d(6%, -4%, 0) rotate(6deg); }
+}
+
 /* Frosted panel used by header, cards, filters and forms. */
 @utility glass {
   background: var(--color-glass);
