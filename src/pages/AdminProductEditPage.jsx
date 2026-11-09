@@ -6,6 +6,8 @@ import Status from '../components/Status.jsx';
 import { fetchAdminProduct, fetchCategoryOptions, saveProduct, saveVariants } from '../features/admin/api.js';
 import ProductImages from '../features/admin/ProductImages.jsx';
 import { parseProduct, parseVariants, STATUSES } from '../features/admin/productForm.js';
+import { COLORS, GENDERS, HEIGHTS } from '../features/catalog/filters.js';
+import { SWATCHES } from '../features/catalog/ShoeArt.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
 
@@ -91,6 +93,34 @@ function ProductForm({ categories, product, reload }) {
           </select>
         </label>
       </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label={t('admin.compareAt')} name="compare_at_mnt" type="number" min="1" step="1" inputMode="numeric"
+          defaultValue={product?.compare_at_mnt ?? ''} hint={t('admin.compareAtHint')} />
+        {[['gender', GENDERS, 'men'], ['height', HEIGHTS, 'low']].map(([name, list, fallback]) => (
+          <label key={name} className="grid content-start gap-1.5 text-sm">
+            <span className="font-medium">{t(`filters.section.${name}`)}</span>
+            <select name={name} defaultValue={product?.[name] ?? fallback} className={inputClass}>
+              {list.map((v) => <option key={v} value={v}>{t(`filters.${name}.${v}`)}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('filters.section.brand')} name="brand" maxLength={40} defaultValue={product?.brand ?? 'Nike'} />
+        <Field label={t('filters.section.athlete')} name="athlete" maxLength={60} defaultValue={product?.athlete ?? 'Kobe Bryant'} />
+      </div>
+      <fieldset className="grid gap-2 text-sm">
+        <legend className="mb-1.5 font-medium">{t('filters.section.color')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {COLORS.map((c) => (
+            <label key={c} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-3 has-[:checked]:border-ink has-[:checked]:bg-ink/10 has-[:checked]:font-semibold has-[:focus-visible]:outline-2">
+              <input type="checkbox" name="colors" value={c} defaultChecked={product?.colors?.includes(c)} className="sr-only" />
+              <span aria-hidden="true" className="size-4 rounded-full border border-line" style={{ background: SWATCHES[c] }} />
+              {t(`filters.color.${c}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {['mn', 'en'].map((l) => (
         <label key={l} className="grid gap-1.5 text-sm">
           <span className="font-medium">{t(`admin.description.${l}`)}</span>

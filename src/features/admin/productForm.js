@@ -1,4 +1,5 @@
 // Admin product rules, kept out of JSX so node --test can check them. They mirror the DB checks.
+import { COLORS, GENDERS, HEIGHTS } from '../catalog/filters.js';
 
 export const STATUSES = ['draft', 'published', 'archived'];
 export const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -13,6 +14,7 @@ export function slugify(text) {
 export function parseProduct(form) {
   const get = (name) => String(form.get(name) ?? '').trim();
   const price = Number(get('price_mnt'));
+  const compareAt = get('compare_at_mnt') === '' ? null : Number(get('compare_at_mnt'));
   const values = {
     name: get('name'),
     slug: get('slug') || slugify(get('name')),
@@ -22,6 +24,12 @@ export function parseProduct(form) {
     description_mn: get('description_mn'),
     description_en: get('description_en'),
     source_url: get('source_url') || null,
+    compare_at_mnt: compareAt,
+    brand: get('brand') || 'Nike',
+    athlete: get('athlete'),
+    gender: get('gender'),
+    height: get('height'),
+    colors: (form.getAll?.('colors') ?? []).map(String),
   };
   const errors = {};
   if (!values.name) errors.name = 'admin.err.name';
@@ -30,6 +38,11 @@ export function parseProduct(form) {
   if (!Number.isInteger(price) || price <= 0) errors.price_mnt = 'admin.err.price';
   if (!STATUSES.includes(values.status)) errors.status = 'admin.err.status';
   if (values.source_url && !/^https:\/\/\S+$/.test(values.source_url)) errors.source_url = 'admin.err.url';
+  if (compareAt !== null && !(Number.isInteger(compareAt) && compareAt > price)) errors.compare_at_mnt = 'admin.err.compareAt';
+  if (values.brand.length > 40 || values.athlete.length > 60) errors.brand = 'admin.err.text';
+  if (!GENDERS.includes(values.gender)) errors.gender = 'admin.err.gender';
+  if (!HEIGHTS.includes(values.height)) errors.height = 'admin.err.height';
+  if (!values.colors.every((c) => COLORS.includes(c))) errors.colors = 'admin.err.colors';
   return { values, errors };
 }
 

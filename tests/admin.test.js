@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkImage, imagePath, parseProduct, parseVariants, slugify } from '../src/features/admin/productForm.js';
 
-const form = (fields) => new Map(Object.entries(fields));
-const valid = { name: 'Nike Kobe 5 "Test"', slug: '', category_id: '2', price_mnt: '299000', status: 'draft', source_url: '' };
+// FormData-like: get() for single fields, getAll() for the colors checkboxes.
+const form = ({ colors = [], ...fields }) => Object.assign(new Map(Object.entries(fields)), { getAll: (k) => (k === 'colors' ? colors : []) });
+const valid = { name: 'Nike Kobe 5 "Test"', slug: '', category_id: '2', price_mnt: '299000', status: 'draft', source_url: '',
+  compare_at_mnt: '', brand: 'Nike', athlete: 'Kobe Bryant', gender: 'men', height: 'mid', colors: ['black', 'yellow'] };
 
 test('parseProduct accepts a valid form and builds the slug from the name', () => {
   const { values, errors } = parseProduct(form(valid));
@@ -11,12 +13,17 @@ test('parseProduct accepts a valid form and builds the slug from the name', () =
   assert.equal(values.slug, 'nike-kobe-5-test');
   assert.equal(values.price_mnt, 299000);
   assert.equal(values.source_url, null);
+  assert.equal(values.compare_at_mnt, null);
+  assert.deepEqual(values.colors, ['black', 'yellow']);
 });
 
 test('parseProduct rejects the same values the database rejects', () => {
   const { errors } = parseProduct(form({ ...valid, name: ' ', slug: 'Bad Slug', price_mnt: '1.5', status: 'live', source_url: 'http://x' }));
   assert.deepEqual(Object.keys(errors).sort(), ['name', 'price_mnt', 'slug', 'source_url', 'status']);
   assert.ok(parseProduct(form({ ...valid, price_mnt: '0' })).errors.price_mnt);
+  const attrs = parseProduct(form({ ...valid, compare_at_mnt: '299000', gender: 'kids', height: 'ankle', colors: ['teal'] })).errors;
+  assert.deepEqual(Object.keys(attrs).sort(), ['colors', 'compare_at_mnt', 'gender', 'height']);
+  assert.equal(parseProduct(form({ ...valid, compare_at_mnt: '319000' })).values.compare_at_mnt, 319000);
 });
 
 test('parseVariants skips blank rows and rejects bad or duplicate sizes', () => {

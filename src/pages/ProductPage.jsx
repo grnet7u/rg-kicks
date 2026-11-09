@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { useToast } from '../components/Toast.jsx';
+import { useCart } from '../features/cart/CartProvider.jsx';
 import Status from '../components/Status.jsx';
 import { fetchProduct } from '../features/catalog/api.js';
-import { ProductImage } from '../features/catalog/ProductCard.jsx';
-import { formatMnt } from '../features/catalog/filters.js';
+import { Price, ProductImage } from '../features/catalog/ProductCard.jsx';
+import Ratings from '../features/catalog/Ratings.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
 
@@ -12,6 +14,8 @@ export default function ProductPage() {
   const { t, lang } = usePreferences();
   const { status, data: product, retry } = useAsync(() => fetchProduct(slug), slug);
   const [variantId, setVariantId] = useState(null);
+  const toast = useToast();
+  const cart = useCart();
 
   if (status === 'loading' && !product) return <p>{t('state.loading')}</p>;
   // A size picked on another product page does not match here, so it is simply ignored.
@@ -30,7 +34,7 @@ export default function ProductPage() {
           <div className="grid content-start gap-5">
             <Link to="/shop" className="w-fit text-sm text-muted underline">{t('product.back')}</Link>
             <h1 className="text-3xl font-bold tracking-tight">{product.name}</h1>
-            <p className="text-2xl">{formatMnt(product.price_mnt)}</p>
+            <Price product={product} className="text-2xl" />
             <p className="text-muted">{lang === 'mn' ? product.description_mn : product.description_en}</p>
 
             <fieldset className="grid gap-3">
@@ -50,14 +54,17 @@ export default function ProductPage() {
               {selected && <p className="text-sm text-muted">{t('product.inStock', { n: selected.stock })}</p>}
             </fieldset>
 
-            {/* Cart arrives in Phase 2; the button stays disabled until then. */}
-            <button type="button" disabled className="min-h-12 rounded-full bg-ink font-medium text-inverse disabled:opacity-40">
+            <button type="button" disabled={!selected} onClick={() => { cart.add(selected.id, 1); toast(`${product.name} · EU ${Number(selected.size_eu)} — ${t('product.added')}`, { action: { label: t('product.viewCart'), to: '/cart' } }); }}
+              className="min-h-12 rounded-full bg-ink font-medium text-inverse disabled:opacity-40">
               {t('product.addToCart')}
             </button>
-            <p className="text-sm text-muted">{t('product.cartSoon')} {t('product.demoPrice')}</p>
+            <p role="status" className="text-sm text-muted">
+              {selected ? t('product.demoPrice') : t('product.pickSize')}
+            </p>
             {product.source_url && (
               <a href={product.source_url} target="_blank" rel="noreferrer" className="w-fit text-sm underline">{t('product.source')}</a>
             )}
+            <Ratings rating={product.rating} />
           </div>
         </article>
       )}
