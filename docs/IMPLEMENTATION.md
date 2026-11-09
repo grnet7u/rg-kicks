@@ -18,45 +18,204 @@
 
 | Role | Route | Flow |
 | --- | --- | --- |
-| Visitor | `/`, `/shop`, `/product/:slug` | Browse, search, filter, select a size and add a variant to cart |
+| Visitor | `/`, `/shop`, `/product/:slug`, `/cart` | Browse, live search, filter (sidebar), pick a size, add to cart, demo assistant |
 | Visitor | `/sign-in`, `/sign-up`, `/reset-password` | Sign in, register, request reset and set a new password |
-| Customer | `/cart`, `/checkout`, `/orders`, `/orders/:id` | Review cart, enter Ulaanbaatar delivery details, pay through Bonum, return to order status and see order history |
-| Admin | `/admin`, `/admin/products`, `/admin/orders`, `/admin/customers` | View summary, maintain products, inspect customers and payments, update fulfillment |
+| Customer | `/account`, `/checkout`, `/orders`, `/orders/:id` | Profile dashboard, UB delivery details (demo addresses), payment window, order history with shoe pictures |
+| Admin | `/admin`, `/admin/products`, `/admin/orders`, `/admin/customers`, `/admin/inventory` | Dashboard (paid revenue only), product CRUD + images, who bought what, customers, stock |
 
-Desktop wireframe
+User flow
 
-```text
-[ R&G kicks ]   [ Search Kobe models         ] [ MN/EN ] [ Theme ] [ Account ] [ Cart ]
-[ Featured Kobe collection                         ] [ View collection ]
-[ Model / size / price filters ]  [ Product ] [ Product ] [ Product ]
-                                   [ Product ] [ Product ] [ Product ]  [ Chat ]
+```mermaid
+flowchart LR
+    V([Visitor]) --> H[Home /] --> S[Shop /shop<br/>search · filters]
+    S --> P[Product /product/:slug<br/>size · ratings · video]
+    P --> C[Cart /cart]
+    C -->|not signed in| SI[Sign in / Sign up]
+    SI --> CO
+    C -->|signed in| CO[Checkout /checkout<br/>UB address]
+    CO -->|create_checkout| O[Order /orders/:id]
+    O --> PW[Payment window<br/>QR · items · total]
+    PW -.->|verified Bonum webhook<br/>planned| PAID([Paid])
+    O --> A[Account /account<br/>dashboard]
+    AD([Admin]) --> D[Dashboard /admin]
+    D --> AP[Products] & AO[Orders] & AC[Customers] & AI[Inventory]
 ```
 
-Mobile wireframe
+Desktop wireframe (shop)
 
 ```text
-[ R&G kicks ]       [ MN/EN ] [ Theme ] [ Cart ]
-[ Search models                           ]
-[ Featured collection ] [ View collection ]
-[ Filters ]                        [ Sort ]
-[ Product card     ]  [ Product card     ]
-[ Product card     ]  [ Product card     ]
-                                     [ Chat ]
+[ R&G kicks  Home  Shop  Admin ]  [ (search) Kobe models   ]  [globe MN] [moon] [user] [bag 2]
+[ Men's Basketball Shoes (10)                         [ Hide Filters ] [ Sort By  v ] ]
+[ Low Top            ]  [ chip x ] [ chip x ] Clear All
+[ Mid Top            ]  [ Product ] [ Product ] [ Product ]
+[ High Top           ]  [ Product ] [ Product ] [ Product ]
+[ Gender (1)       v ]
+[ Sale & Offers    v ]                    [ < 1 / 2 > ]
+[ Color  o o o o   v ]
+[ Shop by Price    v ]
+[ Size  [40][41]   v ]
+[ Shoe Height      v ]
+[ Collections / Brand / Athletes ]                                              [ Chat ]
+[ footer: about + (f) (ig) | Shop | Help | Info ]
+```
+
+Mobile wireframe (shop)
+
+```text
+[ R&G kicks          [globe] [moon] [user] [bag] ]
+[ (search) Kobe models                         ]
+[ Men's Basketball Shoes (10)                  ]
+[ Filters (2) ]                     [ Sort  v ]
+[ chip x ] [ chip x ] Clear All
+[ Product card ]  [ Product card ]
+[ Product card ]  [ Product card ]
+                                        [ Chat ]
+Filters drawer:  [ Filters            x ]
+                 [ ...same sections...  ]
+                 [ Clear All ][ Show Results (4) ]
+```
+
+Checkout and payment
+
+```mermaid
+sequenceDiagram
+    actor U as Customer
+    participant B as Browser (React)
+    participant F as Edge Function checkout
+    participant DB as Postgres (create_checkout)
+    participant BN as Bonum sandbox
+    U->>B: Place order (cart IDs + qty, UB address)
+    B->>F: POST + user JWT + request key
+    F->>F: Verify user, drop client prices
+    F->>DB: create_checkout (service role)
+    DB->>DB: Lock variants, check stock, deduct,<br/>save order + item snapshots + payment
+    DB-->>F: order id, transaction ref, total
+    F-->>B: orderId, totalMnt (paymentUrl: null for now)
+    B->>U: Order page + payment window (demo QR)
+    Note over F,BN: Planned once sandbox credentials arrive
+    F-)BN: Create invoice (transaction ref, total)
+    BN-)DB: Webhook (x-checksum-v2) → verify → mark payment + order paid
+    B->>DB: Poll order status (5 s, 2 min) — paid only after webhook
 ```
 
 ## Data model
 
+Generated from `supabase/migrations/` (7 migrations). PK = primary key, FK = foreign key, UK = unique.
+
 ```mermaid
 erDiagram
-    AUTH_USERS ||--o| PROFILES : has
+    AUTH_USERS ||--|| PROFILES : "has (trigger)"
     PROFILES ||--o{ ORDERS : places
     CATEGORIES ||--o{ PRODUCTS : groups
     PRODUCTS ||--o{ PRODUCT_IMAGES : has
-    PRODUCTS ||--o{ PRODUCT_VARIANTS : has
+    PRODUCTS ||--o{ PRODUCT_VARIANTS : "has sizes"
+    PRODUCTS ||--o| PRODUCT_RATINGS : "rated by"
     ORDERS ||--|{ ORDER_ITEMS : contains
-    PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : identifies
-    ORDERS ||--o{ PAYMENTS : attempts
+    PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : "sold as"
+    ORDERS ||--o{ PAYMENTS : "paid by"
+
+    AUTH_USERS {
+        uuid id PK
+        text email UK
+        jsonb raw_app_meta_data "role = admin (server only)"
+    }
+    PROFILES {
+        uuid id PK, FK "auth.users.id"
+        text full_name "max 120"
+        text phone "8-12 digits"
+        timestamptz created_at
+    }
+    CATEGORIES {
+        bigint id PK
+        text slug UK
+        text name_mn
+        text name_en
+    }
+    PRODUCTS {
+        bigint id PK
+        bigint category_id FK
+        text slug UK
+        text name
+        integer price_mnt "charged price, > 0"
+        integer compare_at_mnt "was-price, > price"
+        text status "draft | published | archived"
+        text height "low | mid | high"
+        text gender "men | women | unisex"
+        text_array colors "fixed palette"
+        text brand
+        text athlete
+        text description_mn
+        text description_en
+        text source_url "https, NikeTown"
+        text review_video_url "YouTube only"
+        text review_video_title
+        text review_video_channel
+        timestamptz created_at
+    }
+    PRODUCT_IMAGES {
+        bigint id PK
+        bigint product_id FK
+        text storage_path "products/slug/file"
+        text alt
+        text credit
+        integer position
+    }
+    PRODUCT_VARIANTS {
+        bigint id PK
+        bigint product_id FK
+        text sku UK
+        numeric size_eu "UK with product_id"
+        integer stock ">= 0"
+    }
+    PRODUCT_RATINGS {
+        bigint product_id PK, FK
+        smallint traction "1-10"
+        smallint cushion "1-10"
+        smallint support "1-10"
+        smallint aesthetics "1-10"
+        smallint technology "1-10"
+        text best_for_mn
+        text best_for_en
+        text source_label "demo until cited"
+        text source_url
+    }
+    ORDERS {
+        bigint id PK
+        uuid user_id FK
+        uuid request_key "UK with user_id"
+        text request_fingerprint
+        text payment_status "pending | paid | failed | expired"
+        text fulfillment_status "unfulfilled ... delivered"
+        integer subtotal_mnt
+        integer delivery_fee_mnt "0 if subtotal > 300000"
+        integer total_mnt "= subtotal + fee"
+        text district "9 UB districts"
+        text address
+        text phone
+        timestamptz created_at
+    }
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        bigint variant_id FK "restrict delete"
+        text product_name "snapshot"
+        numeric size_eu "snapshot"
+        integer quantity "> 0"
+        integer unit_price_mnt "snapshot"
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint order_id FK
+        text transaction_ref UK
+        text invoice_id UK
+        text follow_up_url "https"
+        integer amount_mnt
+        text currency "MNT"
+        text status "initiating | pending | paid | failed | expired"
+    }
 ```
+
+Server functions: `create_checkout()` (service role only, one transaction), `delivery_fee()`, `admin_customers()` (admin JWT only), `is_admin()`.
 
 `order_items` links orders to many variants and variants to many orders. `product_images` stores Storage paths and attribution. Use FKs, unique slugs, unique SKU and product/size pairs, positive quantities, nonnegative stock and integer MNT amounts. Persist product name, size, quantity and price snapshots on order items. Save subtotal, delivery fee and total on orders. Use unique provider invoice IDs and unique attempt transaction references. Scope each checkout request key to its customer and reject reuse with changed cart or delivery details.
 
@@ -64,8 +223,8 @@ RLS and grants
 
 | Data | Visitor | Customer | Admin |
 | --- | --- | --- | --- |
-| Published catalog and images | Read | Read | Read/write |
-| Profile | None | Read/update safe own fields | Read for admin screen |
+| Published catalog, images, ratings | Read | Read | Read/write |
+| Profile | None | Read/update safe own fields | Read; emails via `admin_customers()` |
 | Orders, line items, payments | None | Read own only | Read all. Fulfillment changes through an authorized operation |
 
 Use a server-owned admin claim (`app_metadata`) checked by policies and server code. Restrict owner-editable profile columns explicitly. Grant no direct client writes to orders, line items, payments or stock changes from checkout. Give privileged order transitions only to the server path. Restrict Storage writes to admins and validate declared MIME, size and permitted paths. Preserve purchased variants and order history when catalog items are archived. Use demo users with test-only addresses and phone data.
