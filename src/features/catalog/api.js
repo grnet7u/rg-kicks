@@ -35,7 +35,7 @@ export async function fetchProducts(filters) {
 // move to a SQL view or RPC with grouped counts if the catalog grows to hundreds of products.
 export async function fetchFacetRows() {
   const { data, error } = await supabase.from('products')
-    .select('name, slug, gender, height, brand, athlete, colors, price_mnt, compare_at_mnt, rating:product_ratings(*), category:categories!inner(slug, name_mn, name_en), product_variants(size_eu, stock)');
+    .select('id, name, slug, gender, height, product_images(storage_path, alt, position), brand, athlete, colors, price_mnt, compare_at_mnt, rating:product_ratings(*), category:categories!inner(slug, name_mn, name_en), product_variants(size_eu, stock)');
   if (error) throw error;
   return data;
 }

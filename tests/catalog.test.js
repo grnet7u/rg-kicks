@@ -66,3 +66,24 @@ test('formatMnt shows integer tugriks', () => {
 test('MN and EN dictionaries have the same keys', () => {
   assert.deepEqual(Object.keys(messages.mn).sort(), Object.keys(messages.en).sort());
 });
+
+test('home sections pick the top-rated hero, sale items, heights and collections', async () => {
+  const { homeSections } = await import('../src/features/catalog/home.js');
+  const r = (n) => ({ traction: n, cushion: n, support: n, aesthetics: n, technology: n });
+  const p = (slug, cat, height, price, rating, extra = {}) => ({
+    slug, category: { slug: cat, name_en: cat }, height, price_mnt: price, rating, compare_at_mnt: null,
+    product_variants: [{ size_eu: 40 }, { size_eu: 45 }], ...extra,
+  });
+  const s = homeSections([
+    p('a', 'kobe-3', 'low', 279000, r(7), { compare_at_mnt: 299000 }),
+    p('b', 'kobe-11', 'high', 389000, r(9)),
+    p('c', 'kobe-3', 'low', 269000, null),
+  ]);
+  assert.equal(s.hero.slug, 'b');
+  assert.deepEqual(s.topRated.map((x) => x.slug), ['b', 'a']); // unrated products are left out
+  assert.deepEqual(s.onSale.map((x) => x.slug), ['a']);
+  assert.deepEqual(s.heights.map((h) => [h.height, h.count]), [['low', 2], ['mid', 0], ['high', 1]]);
+  assert.deepEqual(s.collections.map((c) => [c.slug, c.count]), [['kobe-3', 2], ['kobe-11', 1]]);
+  assert.deepEqual(s.sizeRange, [40, 45]);
+  assert.equal(homeSections([]).hero, null);
+});

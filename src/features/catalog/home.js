@@ -1,0 +1,27 @@
+// Home page sections from published catalog rows (fetchFacetRows). Kept out of JSX for tests.
+import { HEIGHTS } from './filters.js';
+
+export const averageRating = (r) => (r ? (r.traction + r.cushion + r.support + r.aesthetics + r.technology) / 5 : 0);
+
+export function homeSections(rows) {
+  const byRating = [...rows].sort((a, b) => averageRating(b.rating) - averageRating(a.rating) || a.price_mnt - b.price_mnt);
+  const collections = new Map();
+  for (const p of rows) {
+    const c = collections.get(p.category.slug) ?? { ...p.category, count: 0, sample: p };
+    c.count += 1;
+    collections.set(p.category.slug, c);
+  }
+  return {
+    hero: byRating[0] ?? null,
+    topRated: byRating.filter((p) => p.rating).slice(0, 3),
+    onSale: rows.filter((p) => p.compare_at_mnt),
+    heights: HEIGHTS.map((h) => ({ height: h, count: rows.filter((p) => p.height === h).length, sample: rows.find((p) => p.height === h) ?? null })),
+    collections: [...collections.values()].sort((a, b) => a.slug.localeCompare(b.slug, 'en', { numeric: true })),
+    sizeRange: sizeRange(rows),
+  };
+}
+
+function sizeRange(rows) {
+  const sizes = rows.flatMap((p) => p.product_variants.map((v) => Number(v.size_eu)));
+  return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
+}
