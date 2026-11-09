@@ -62,3 +62,13 @@ test('every demo address passes the delivery rules and is marked as demo', async
     assert.match(d.address, /^Демо:/);
   }
 });
+
+test('profile summary: spent counts paid only, pairs skip failed orders', async () => {
+  const { customerSummary, initials } = await import('../src/features/orders/summary.js');
+  const o = (payment_status, total_mnt, qty) => ({ payment_status, total_mnt, order_items: [{ quantity: qty }] });
+  const s = customerSummary([o('pending', 299000, 1), o('paid', 668000, 2), o('failed', 389000, 1), o('paid', 100000, 1)]);
+  assert.deepEqual([s.orders, s.awaiting, s.spent, s.pairs, s.recent.length], [4, 1, 768000, 4, 3]);
+  assert.deepEqual(customerSummary([]), { orders: 0, awaiting: 0, spent: 0, pairs: 0, recent: [] });
+  assert.equal(initials('Демо Хэрэглэгч 1', 'x@y.test'), 'ДХ');
+  assert.equal(initials('  ', 'bat@y.test'), 'B');
+});

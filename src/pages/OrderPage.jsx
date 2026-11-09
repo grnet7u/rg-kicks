@@ -5,6 +5,7 @@ import Status from '../components/Status.jsx';
 import { formatMnt } from '../features/catalog/filters.js';
 import { fetchOrder } from '../features/orders/api.js';
 import { districtLabel } from '../features/orders/delivery.js';
+import { ProductImage } from '../features/catalog/ProductCard.jsx';
 import PaymentDialog from '../features/orders/PaymentDialog.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
@@ -48,8 +49,15 @@ export default function OrderPage() {
             <h2 id="order-items" className="text-lg font-semibold">{t('orders.items')}</h2>
             <ul className="grid gap-2">
               {order.order_items.map((item) => (
-                <li key={item.id} className="flex justify-between gap-4 rounded-xl border border-line p-3 text-sm">
-                  <span>{item.product_name} · EU {Number(item.size_eu)} × {item.quantity}</span>
+                <li key={item.id} className="flex items-center justify-between gap-4 rounded-xl border border-line p-3 text-sm">
+                  <span className="flex items-center gap-3">
+                    {item.variant?.product
+                      ? <span className="block size-16 shrink-0 overflow-hidden rounded-lg"><ProductImage product={item.variant.product} /></span>
+                      : <span aria-hidden="true" className="size-16 shrink-0 rounded-lg bg-ink/5" />}
+                    {item.variant?.product
+                      ? <Link to={`/product/${item.variant.product.slug}`} className="hover:underline">{item.product_name} · EU {Number(item.size_eu)} × {item.quantity}</Link>
+                      : <span>{item.product_name} · EU {Number(item.size_eu)} × {item.quantity}</span>}
+                  </span>
                   <span>{formatMnt(item.unit_price_mnt * item.quantity)}</span>
                 </li>
               ))}

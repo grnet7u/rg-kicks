@@ -3,6 +3,7 @@ import Status from '../components/Status.jsx';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import { formatMnt } from '../features/catalog/filters.js';
 import { fetchMyOrders } from '../features/orders/api.js';
+import OrderItemsPreview from '../features/orders/OrderItemsPreview.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
 
@@ -24,12 +25,14 @@ export default function OrdersPage() {
         ) : (
           <ul className="grid gap-3">
             {orders.map((o) => (
-              <li key={o.id}>
-                <Link to={`/orders/${o.id}`} className="grid gap-1 rounded-2xl border border-line p-4 hover:border-ink sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
+              <li key={o.id} className="grid gap-3 rounded-2xl border border-line bg-surface p-4">
+                {/* Card header links to the order; each shoe below links to its product page. */}
+                <Link to={`/orders/${o.id}`} className="grid gap-1 hover:underline sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
                   <span className="font-semibold">{t('orders.number', { id: o.id })} <span className="font-normal text-muted">· {date.format(new Date(o.created_at))}</span></span>
                   <span className="text-sm">{t(`payment.${o.payment_status}`)}</span>
                   <span className="font-medium">{formatMnt(o.total_mnt)}</span>
                 </Link>
+                <OrderItemsPreview items={o.order_items} />
               </li>
             ))}
           </ul>

@@ -11,7 +11,7 @@ export async function createCheckout(body) {
 // RLS returns only the signed-in customer's orders (admins see all; this page is for customers).
 export async function fetchMyOrders(userId) {
   const { data, error } = await supabase.from('orders')
-    .select('id, created_at, total_mnt, payment_status, fulfillment_status')
+    .select('id, created_at, total_mnt, payment_status, fulfillment_status, order_items(id, product_name, size_eu, quantity, variant:product_variants(product:products(slug, name, colors, height, category:categories(name_en), product_images(storage_path, alt, position)))))')
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -20,7 +20,7 @@ export async function fetchMyOrders(userId) {
 
 export async function fetchOrder(id) {
   const { data, error } = await supabase.from('orders')
-    .select('id, created_at, subtotal_mnt, delivery_fee_mnt, total_mnt, payment_status, fulfillment_status, district, address, phone, order_items(id, product_name, size_eu, quantity, unit_price_mnt), payments(transaction_ref, status, follow_up_url, amount_mnt)')
+    .select('id, created_at, subtotal_mnt, delivery_fee_mnt, total_mnt, payment_status, fulfillment_status, district, address, phone, order_items(id, product_name, size_eu, quantity, unit_price_mnt, variant:product_variants(product:products(slug, name, colors, height, category:categories(name_en), product_images(storage_path, alt, position)))), payments(transaction_ref, status, follow_up_url, amount_mnt)')
     .eq('id', id)
     .order('id', { referencedTable: 'order_items' })
     .maybeSingle();
