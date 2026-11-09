@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase.js';
 import { fetchFacetRows } from '../catalog/api.js';
 import { Price } from '../catalog/ProductCard.jsx';
 import Ratings from '../catalog/Ratings.jsx';
+import { youtubeId } from '../catalog/video.js';
 import { greeting, inStockSizes, TOPICS, topicReply } from './replies.js';
 
 // Floating demo assistant. Button-driven only: no text box and no AI service. Answers come from
@@ -99,6 +100,12 @@ function ShoeCard({ product, onOpen }) {
       <Price product={product} />
       <p>{sizes.length ? t('chat.sizes', { sizes: sizes.join(', ') }) : t('product.soldOut')}</p>
       <Ratings rating={product.rating} compact />
+      {youtubeId(product.review_video_url) && (
+        <a href={product.review_video_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2 font-medium hover:border-ink">
+          <span className="grid"><span>{t('review.watch')}</span>{product.review_video_channel && <span className="text-xs font-normal text-muted">{product.review_video_channel}</span>}</span>
+          <Icon name="external" size={16} />
+        </a>
+      )}
       <Link to={`/product/${product.slug}`} onClick={onOpen} className="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2 font-medium hover:border-ink">
         {t('chat.viewShoe')}<Icon name="arrowRight" size={16} />
       </Link>

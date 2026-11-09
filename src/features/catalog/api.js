@@ -35,7 +35,7 @@ export async function fetchProducts(filters) {
 // move to a SQL view or RPC with grouped counts if the catalog grows to hundreds of products.
 export async function fetchFacetRows() {
   const { data, error } = await supabase.from('products')
-    .select('id, name, slug, gender, height, product_images(storage_path, alt, position), brand, athlete, colors, price_mnt, compare_at_mnt, rating:product_ratings(*), category:categories!inner(slug, name_mn, name_en), product_variants(size_eu, stock)');
+    .select('id, name, slug, review_video_url, review_video_title, review_video_channel, gender, height, product_images(storage_path, alt, position), brand, athlete, colors, price_mnt, compare_at_mnt, rating:product_ratings(*), category:categories!inner(slug, name_mn, name_en), product_variants(size_eu, stock)');
   if (error) throw error;
   return data;
 }
@@ -43,7 +43,7 @@ export async function fetchFacetRows() {
 export async function fetchProduct(slug) {
   const { data, error } = await supabase
     .from('products')
-    .select(`${CARD_FIELDS}, description_mn, description_en, source_url, product_variants(id, size_eu, stock), rating:product_ratings(*)`)
+    .select(`${CARD_FIELDS}, description_mn, description_en, source_url, review_video_url, review_video_title, review_video_channel, product_variants(id, size_eu, stock), rating:product_ratings(*)`)
     .eq('slug', slug)
     .order('size_eu', { referencedTable: 'product_variants' })
     .maybeSingle();

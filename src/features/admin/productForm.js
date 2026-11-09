@@ -1,5 +1,6 @@
 // Admin product rules, kept out of JSX so node --test can check them. They mirror the DB checks.
 import { COLORS, GENDERS, HEIGHTS } from '../catalog/filters.js';
+import { isReviewUrl } from '../catalog/video.js';
 
 export const STATUSES = ['draft', 'published', 'archived'];
 export const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -30,6 +31,9 @@ export function parseProduct(form) {
     gender: get('gender'),
     height: get('height'),
     colors: (form.getAll?.('colors') ?? []).map(String),
+    review_video_url: get('review_video_url') || null,
+    review_video_title: get('review_video_title') || null,
+    review_video_channel: get('review_video_channel') || null,
   };
   const errors = {};
   if (!values.name) errors.name = 'admin.err.name';
@@ -43,6 +47,8 @@ export function parseProduct(form) {
   if (!GENDERS.includes(values.gender)) errors.gender = 'admin.err.gender';
   if (!HEIGHTS.includes(values.height)) errors.height = 'admin.err.height';
   if (!values.colors.every((c) => COLORS.includes(c))) errors.colors = 'admin.err.colors';
+  if (values.review_video_url && !isReviewUrl(values.review_video_url)) errors.review_video_url = 'admin.err.video';
+  if ((values.review_video_title ?? '').length > 150 || (values.review_video_channel ?? '').length > 80) errors.review_video_title = 'admin.err.videoText';
   return { values, errors };
 }
 

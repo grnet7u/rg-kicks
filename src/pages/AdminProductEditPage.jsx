@@ -109,6 +109,14 @@ function ProductForm({ categories, product, reload }) {
         <Field label={t('filters.section.brand')} name="brand" maxLength={40} defaultValue={product?.brand ?? 'Nike'} />
         <Field label={t('filters.section.athlete')} name="athlete" maxLength={60} defaultValue={product?.athlete ?? 'Kobe Bryant'} />
       </div>
+      <fieldset className="grid gap-3 rounded-xl border border-line p-3">
+        <legend className="px-1 text-sm font-medium">{t('review.title')}</legend>
+        <Field label={t('admin.videoUrl')} name="review_video_url" type="url" placeholder="https://www.youtube.com/watch?v=…" defaultValue={product?.review_video_url ?? ''} hint={t('admin.videoHint')} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('admin.videoTitle')} name="review_video_title" maxLength={150} defaultValue={product?.review_video_title ?? ''} />
+          <Field label={t('admin.videoChannel')} name="review_video_channel" maxLength={80} defaultValue={product?.review_video_channel ?? ''} />
+        </div>
+      </fieldset>
       <fieldset className="grid gap-2 text-sm">
         <legend className="mb-1.5 font-medium">{t('filters.section.color')}</legend>
         <div className="flex flex-wrap gap-2">

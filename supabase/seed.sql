@@ -76,3 +76,10 @@ from (values
   ('kobe-x-air-force-1-court-purple', 6, 6, 7, 9, 5, 'Өдөр тутмын өмсгөл, Lakers-ийн шүтэн бишрэгчид', 'Everyday wear and Lakers fans')
 ) as r (slug, traction, cushion, support, aesthetics, technology, best_for_mn, best_for_en)
 join public.products p on p.slug = r.slug;
+
+-- Review video credited to its creator (embedded from YouTube, not copied).
+update public.products set
+  review_video_url = 'https://www.youtube.com/watch?v=0UOEzxiw1DY',
+  review_video_title = 'Nike Kobe 3 Protro Orca Review: Worth $230? | Real Hoop Test',
+  review_video_channel = 'Marlon Quarles (@Quarleskicks)'
+where slug = 'kobe-3-low-protro-orca';

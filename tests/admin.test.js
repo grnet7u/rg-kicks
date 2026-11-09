@@ -24,6 +24,8 @@ test('parseProduct rejects the same values the database rejects', () => {
   const attrs = parseProduct(form({ ...valid, compare_at_mnt: '299000', gender: 'kids', height: 'ankle', colors: ['teal'] })).errors;
   assert.deepEqual(Object.keys(attrs).sort(), ['colors', 'compare_at_mnt', 'gender', 'height']);
   assert.equal(parseProduct(form({ ...valid, compare_at_mnt: '319000' })).values.compare_at_mnt, 319000);
+  assert.ok(parseProduct(form({ ...valid, review_video_url: 'https://vimeo.com/1' })).errors.review_video_url);
+  assert.equal(parseProduct(form({ ...valid, review_video_url: 'https://youtu.be/0UOEzxiw1DY' })).values.review_video_url, 'https://youtu.be/0UOEzxiw1DY');
 });
 
 test('parseVariants skips blank rows and rejects bad or duplicate sizes', () => {
