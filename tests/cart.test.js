@@ -40,6 +40,14 @@ test('summary uses DB prices and blocks checkout on missing or short stock', () 
   assert.equal(summarizeCart([], []).fee, 0);
 });
 
+test('delivery-exempt demo items: no fee alone, normal fee when mixed with shipped items', () => {
+  const variant = (id, price, exempt) => ({ id, stock: 5, product: { price_mnt: price, delivery_exempt: exempt } });
+  const alone = summarizeCart([{ variantId: 1, qty: 1 }], [variant(1, 1_000, true)]);
+  assert.deepEqual([alone.subtotal, alone.fee, alone.total], [1_000, 0, 1_000]);
+  const mixed = summarizeCart([{ variantId: 1, qty: 1 }, { variantId: 2, qty: 1 }], [variant(1, 1_000, true), variant(2, 150_000, false)]);
+  assert.deepEqual([mixed.subtotal, mixed.fee], [151_000, 10_000]);
+});
+
 test('delivery details follow the same rules as create_checkout', async () => {
   const { validateDelivery } = await import('../src/features/orders/delivery.js');
   assert.deepEqual(validateDelivery({ district: 'Хан-Уул', address: '3-р хороо, 12 байр', phone: '99112233' }), {});

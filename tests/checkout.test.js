@@ -157,6 +157,21 @@ describe('checkout transaction on the local stack', { skip: !stack && 'local Sup
     assert.equal(await stockOf(variant.last), 0);
   });
 
+  test('an order of only delivery-exempt items has no delivery fee', async () => {
+    await setStock(variant.a, 5);
+    await service.from('products').update({ delivery_exempt: true }).eq('id', productId);
+    try {
+      const user = await makeUser();
+      const { data: [order], error } = await checkout(user, [{ variantId: variant.a, qty: 1 }]);
+      assert.ifError(error);
+      assert.equal(order.total_mnt, 150_000);
+      const { data: saved } = await service.from('orders').select('delivery_fee_mnt, payments(amount_mnt)').eq('id', order.order_id).single();
+      assert.deepEqual([saved.delivery_fee_mnt, saved.payments[0].amount_mnt], [0, 150_000]);
+    } finally {
+      await service.from('products').update({ delivery_exempt: false }).eq('id', productId);
+    }
+  });
+
   test('mark_payment_paid is server-only, checks amount and applies once', async () => {
     await setStock(variant.a, 5);
     const user = await makeUser();

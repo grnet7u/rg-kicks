@@ -47,6 +47,8 @@ export function summarizeCart(lines, variants) {
     return { ...line, variant, available, lineTotal: variant ? variant.product.price_mnt * line.qty : 0 };
   });
   const subtotal = items.reduce((sum, i) => sum + (i.available ? i.lineTotal : 0), 0);
-  const fee = subtotal > 0 ? deliveryFee(subtotal) : 0;
+  // Same rule as create_checkout: no fee when nothing in the cart is shipped (demo QPay test items).
+  const shipped = items.some((i) => !i.variant?.product.delivery_exempt);
+  const fee = subtotal > 0 && shipped ? deliveryFee(subtotal) : 0;
   return { items, subtotal, fee, total: subtotal + fee, canCheckout: items.length > 0 && items.every((i) => i.available) };
 }
