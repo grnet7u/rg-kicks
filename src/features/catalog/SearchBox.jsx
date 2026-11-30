@@ -41,7 +41,7 @@ export default function SearchBox() {
   }
 
   return (
-    <form ref={box} role="search" onSubmit={submit} className="relative order-last w-full md:order-none md:ml-auto md:w-72"
+    <form ref={box} role="search" onSubmit={submit} className="relative order-last min-w-0 flex-1 basis-40 md:order-none md:ml-auto md:w-72 md:flex-none"
       // First Escape closes the panel; preventDefault stops Chrome's search field from also clearing the text.
       onKeyDown={(e) => { if (e.key === 'Escape' && showPanel) { e.preventDefault(); setOpen(false); } }}
       onBlur={(e) => !box.current.contains(e.relatedTarget) && setOpen(false)}>

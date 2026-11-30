@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase.js';
 import { pageRange, priceFilter, safeSearchText, sortColumns } from './filters.js';
 
-const CARD_FIELDS = 'id, slug, name, price_mnt, compare_at_mnt, height, colors, created_at, category:categories!inner(slug, name_mn, name_en), product_images(storage_path, alt, position)';
+const CARD_FIELDS = 'id, slug, name, price_mnt, compare_at_mnt, height, colors, created_at, category:categories!inner(slug, name_mn, name_en), product_images(storage_path, alt, position), product_variants(id, size_eu, stock)';
 
 export async function fetchCategories() {
   const { data, error } = await supabase.from('categories').select('slug, name_mn, name_en').order('slug');
@@ -31,6 +31,14 @@ export async function fetchProducts(filters) {
   return { products: data, total: count };
 }
 
+// Wishlist cards, kept in the order the shopper saved them. RLS hides unpublished products.
+export async function fetchProductsBySlugs(slugs) {
+  if (!slugs.length) return [];
+  const { data, error } = await supabase.from('products').select(CARD_FIELDS).in('slug', slugs);
+  if (error) throw error;
+  return slugs.map((slug) => data.find((p) => p.slug === slug)).filter(Boolean);
+}
+
 // shortcut: reads every published product to build the sidebar options; fine for a demo catalog,
 // move to a SQL view or RPC with grouped counts if the catalog grows to hundreds of products.
 export async function fetchFacetRows() {
@@ -43,7 +51,7 @@ export async function fetchFacetRows() {
 export async function fetchProduct(slug) {
   const { data, error } = await supabase
     .from('products')
-    .select(`${CARD_FIELDS}, description_mn, description_en, source_url, review_video_url, review_video_title, review_video_channel, product_variants(id, size_eu, stock), rating:product_ratings(*)`)
+    .select(`${CARD_FIELDS}, description_mn, description_en, source_url, review_video_url, review_video_title, review_video_channel, rating:product_ratings(*)`)
     .eq('slug', slug)
     .order('size_eu', { referencedTable: 'product_variants' })
     .maybeSingle();

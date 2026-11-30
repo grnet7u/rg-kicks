@@ -1,8 +1,11 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import { useCart } from '../features/cart/CartProvider.jsx';
 import SearchBox from '../features/catalog/SearchBox.jsx';
+import { SIZE_CHART_URL } from '../features/catalog/sizeGuide.js';
 import ChatWidget from '../features/chat/ChatWidget.jsx';
+import { useWishlist } from '../features/wishlist/WishlistProvider.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import Icon from './Icon.jsx';
 
@@ -11,12 +14,17 @@ const SOCIAL = [
   ['facebook', 'Facebook', 'https://www.facebook.com/Garnett1027/'],
   ['instagram', 'Instagram', 'https://www.instagram.com/grnet7u/'],
 ];
-const iconButton = 'relative grid size-11 place-items-center rounded-full border border-line hover:bg-ink/5';
+const iconButton = 'relative grid size-10 shrink-0 place-items-center sm:size-11 rounded-full border border-line hover:bg-ink/5';
 
 export default function Layout() {
   const { t, lang, isDark, toggleLang, toggleTheme } = usePreferences();
   const { user, isAdmin, loading: authLoading } = useAuth();
   const { count } = useCart();
+  const wishlist = useWishlist();
+  const { pathname } = useLocation();
+
+  // A new page opens at the top; filter or sort changes on the same page keep the scroll position.
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   const navClass = ({ isActive }) => `inline-flex items-center gap-1.5 px-2 py-2 text-sm ${isActive ? 'font-semibold underline underline-offset-8' : 'text-muted hover:text-ink'}`;
   const accountLabel = user ? t('nav.account') : t('nav.signIn');
@@ -28,17 +36,17 @@ export default function Layout() {
         {t('nav.skip')}
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-surface/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="text-xl font-bold tracking-tight">R&amp;G kicks</Link>
-          <nav className="flex gap-1" aria-label="Main">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:gap-x-4 sm:px-6 sm:py-3">
+          <Link to="/" className="text-lg font-bold tracking-tight sm:text-xl">R&amp;G kicks</Link>
+          <nav className="order-3 flex md:order-none" aria-label="Main">
             <NavLink to="/" end className={navClass}><Icon name="home" className="hidden sm:block" />{t('nav.home')}</NavLink>
             <NavLink to="/shop" className={navClass}><Icon name="grid" className="hidden sm:block" />{t('nav.shop')}</NavLink>
             {isAdmin && <NavLink to="/admin" className={navClass}><Icon name="shield" className="hidden sm:block" />{t('nav.admin')}</NavLink>}
           </nav>
           <SearchBox />
-          <div className="ml-auto flex gap-2 md:ml-0">
+          <div className="order-2 ml-auto flex gap-1.5 sm:gap-2 md:order-none md:ml-0">
             <button type="button" onClick={toggleLang} aria-label={t('lang.switch')} title={t('lang.switch')}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold hover:bg-ink/5">
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-line px-2.5 text-sm font-semibold hover:bg-ink/5 sm:min-h-11 sm:gap-1.5 sm:px-3">
               <Icon name="globe" />{lang === 'mn' ? 'EN' : 'MN'}
             </button>
             <button type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className={iconButton}>
@@ -50,7 +58,15 @@ export default function Layout() {
                 {user && <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-ink" />}
               </Link>
             )}
-            <Link to="/cart" aria-label={t('cart.link', { n: count })} title={t('cart.title')} className={iconButton}>
+            <Link to="/wishlist" aria-label={t('wishlist.link', { n: wishlist.count })} title={t('wishlist.title')} className={iconButton}>
+              <Icon name="heart" />
+              {wishlist.count > 0 && (
+                <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-ink px-1 text-[0.7rem] font-bold leading-5 text-inverse">
+                  {wishlist.count}
+                </span>
+              )}
+            </Link>
+            <Link to="/cart" data-cart-icon aria-label={t('cart.link', { n: count })} title={t('cart.title')} className={iconButton}>
               <Icon name="bag" />
               {count > 0 && (
                 <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-ink px-1 text-[0.7rem] font-bold leading-5 text-inverse">
@@ -103,7 +119,11 @@ function Footer() {
           <p className="flex items-start gap-2 text-muted"><Icon name="truck" className="mt-0.5" />{t('footer.delivery')}</p>
           <Link to="/orders" className={link}>{t('orders.title')}</Link>
           <Link to="/account" className={link}>{t('nav.account')}</Link>
+          <Link to="/wishlist" className={link}>{t('wishlist.title')}</Link>
           <Link to="/cart" className={link}>{t('cart.title')}</Link>
+          <a href={SIZE_CHART_URL} target="_blank" rel="noreferrer" className={`${link} inline-flex items-center gap-1`}>
+            {t('footer.sizes')} <Icon name="external" size={14} />
+          </a>
         </nav>
         <div className={column}>
           <p className="eyebrow">{t('footer.info')}</p>
@@ -113,7 +133,16 @@ function Footer() {
           </a>
         </div>
       </div>
-      <p className="border-t border-line px-4 py-4 text-center text-xs text-muted">© 2026 R&amp;G kicks · {t('footer.note')}</p>
+      {/* Extra bottom room on phones so the floating chat button never covers this line. */}
+      <div className="border-t border-line px-4 pb-24 pt-5 sm:px-6 sm:pb-5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 text-center text-xs text-muted sm:flex-row sm:justify-between sm:text-left">
+          <p>© 2026 R&amp;G kicks · {t('footer.note')}</p>
+          <p className="flex items-center gap-2.5">
+            <span>{t('footer.by')}</span>
+            <span role="img" aria-label="R&G Techworks" className="brand-logo h-5 text-ink" />
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }

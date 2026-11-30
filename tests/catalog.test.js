@@ -67,7 +67,7 @@ test('MN and EN dictionaries have the same keys', () => {
   assert.deepEqual(Object.keys(messages.mn).sort(), Object.keys(messages.en).sort());
 });
 
-test('home sections pick the top-rated hero, sale items, heights and collections', async () => {
+test('home sections pick random featured shoes, sale items, heights and collections', async () => {
   const { homeSections } = await import('../src/features/catalog/home.js');
   const r = (n) => ({ traction: n, cushion: n, support: n, aesthetics: n, technology: n });
   const p = (slug, cat, height, price, rating, extra = {}) => ({
@@ -79,7 +79,7 @@ test('home sections pick the top-rated hero, sale items, heights and collections
     p('b', 'kobe-11', 'high', 389000, r(9)),
     p('c', 'kobe-3', 'low', 269000, null),
   ]);
-  assert.equal(s.hero.slug, 'b');
+  assert.deepEqual(s.featured, []); // no photos → nothing to feature
   assert.deepEqual(s.topRated.map((x) => x.slug), ['b', 'a']); // unrated products are left out
   assert.deepEqual(s.onSale.map((x) => x.slug), ['a']);
   assert.deepEqual(s.heights.map((h) => [h.height, h.count]), [['low', 2], ['mid', 0], ['high', 1]]);
@@ -93,7 +93,14 @@ test('home sections pick the top-rated hero, sale items, heights and collections
   assert.equal(withPhotos.heights[0].sample.slug, 'best');
   assert.deepEqual(s.collections.map((c) => [c.slug, c.count]), [['kobe-3', 2], ['kobe-11', 1]]);
   assert.deepEqual(s.sizeRange, [40, 45]);
-  assert.equal(homeSections([]).hero, null);
+  assert.deepEqual(homeSections([]).featured, []);
+  const { pickFeatured } = await import('../src/features/catalog/home.js');
+  const shoes = ['a', 'b', 'c', 'd', 'e'].map((slug) => p(slug, 'kobe-3', 'low', 1, null, photo));
+  const picked = pickFeatured([...shoes, p('nophoto', 'kobe-1', 'low', 1, null)], 3, () => 0.5);
+  assert.equal(picked.length, 3);
+  assert.equal(new Set(picked.map((x) => x.slug)).size, 3); // no repeats
+  assert.ok(picked.every((x) => x.product_images.length)); // photo-less products are never featured
+  assert.equal(pickFeatured(shoes.slice(0, 2)).length, 2); // fewer than 3 → all of them
 });
 
 test('review video links match the database check and embed without cookies', async () => {

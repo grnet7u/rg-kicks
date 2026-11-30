@@ -25,7 +25,7 @@ export default function ProductGallery({ product }) {
 
   return (
     <div className="grid content-start gap-3">
-      <div className="relative cursor-crosshair overflow-hidden rounded-3xl border border-line bg-white"
+      <div data-gallery-main className="relative cursor-crosshair overflow-hidden rounded-3xl border border-line bg-white"
         onPointerMove={move} onPointerLeave={() => setLens(null)}>
         <img src={src} alt={image.alt || product.name} className="block h-auto w-full" />
         {lens && (

@@ -144,3 +144,11 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* R&G Techworks credit: the PNG's shape is used as a mask so the logo takes the text colour in both themes. */
+.brand-logo {
+  display: inline-block;
+  aspect-ratio: 720 / 101;
+  background-color: currentColor;
+  mask: url('/brand/rg-techworks-logo.png') center / contain no-repeat;
+}

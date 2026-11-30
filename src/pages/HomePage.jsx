@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import Status from '../components/Status.jsx';
 import { fetchFacetRows, fetchProducts } from '../features/catalog/api.js';
 import { formatMnt, parseFilters } from '../features/catalog/filters.js';
 import { averageRating, homeSections } from '../features/catalog/home.js';
+import HeroCarousel from '../features/catalog/HeroCarousel.jsx';
 import ProductCard, { Price, ProductImage } from '../features/catalog/ProductCard.jsx';
 import ShoeArt from '../features/catalog/ShoeArt.jsx';
 import UpcomingReleases from '../features/catalog/UpcomingReleases.jsx';
@@ -16,7 +18,8 @@ export default function HomePage() {
   const { t, lang } = usePreferences();
   const latest = useAsync(() => fetchProducts(newest), 'home');
   const catalog = useAsync(fetchFacetRows, 'home-catalog');
-  const s = catalog.data ? homeSections(catalog.data) : null;
+  // Memoised so the random hero picks stay put while the page re-renders.
+  const s = useMemo(() => (catalog.data ? homeSections(catalog.data) : null), [catalog.data]);
   const name = (c) => (lang === 'mn' ? c.name_mn : c.name_en);
 
   return (
@@ -33,35 +36,8 @@ export default function HomePage() {
             <Link to="/shop?sale=sale" className="btn btn-ghost">{t('home.ctaSale')}</Link>
           </div>
         </div>
-        {s?.hero && (
-          <Link to={`/product/${s.hero.slug}`} className="group relative grid place-items-center rounded-3xl border border-line bg-page/60 px-6 pb-24 pt-24 sm:pt-32">
-            <span aria-hidden="true" className="absolute inset-x-0 top-6 text-center text-6xl font-black uppercase tracking-tighter text-ink/[0.06] sm:text-8xl">{s.hero.category.name_en}</span>
-            <span className="relative block w-full max-w-xs overflow-hidden rounded-2xl shadow-2xl transition duration-500 group-hover:scale-105">
-              <ProductImage product={s.hero} />
-            </span>
-            <span className="glass absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-semibold">★ {averageRating(s.hero.rating).toFixed(1)} · {t('home.topPick')}</span>
-            <span className="glass absolute bottom-4 right-4 grid rounded-2xl px-4 py-2 text-right text-sm">
-              <span className="font-semibold">{s.hero.name}</span>
-              <span className="text-muted">{formatMnt(s.hero.price_mnt)}</span>
-            </span>
-          </Link>
-        )}
+        {s?.featured.length > 0 && <HeroCarousel products={s.featured} />}
       </section>
-
-      {/* Benefits */}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t('home.benefits')}>
-        {[
-          ['truck', t('home.b.delivery'), t('home.b.deliveryText')],
-          ['package', t('home.b.free'), t('home.b.freeText')],
-          ['shield', t('home.b.pay'), t('home.b.payText')],
-          ['ruler', t('home.b.sizes'), s?.sizeRange ? `EU ${s.sizeRange[0]}–${s.sizeRange[1]}` : '—'],
-        ].map(([icon, title, text]) => (
-          <li key={icon} className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-inverse"><Icon name={icon} /></span>
-            <span className="grid gap-0.5"><span className="font-semibold">{title}</span><span className="text-sm text-muted">{text}</span></span>
-          </li>
-        ))}
-      </ul>
 
       <Status status={catalog.status} retry={catalog.retry}>
         {!s ? <p>{t('state.loading')}</p> : (
@@ -69,15 +45,15 @@ export default function HomePage() {
             {/* Shop by height */}
             <section aria-labelledby="by-height" className="grid gap-4">
               <SectionTitle id="by-height" title={t('home.byHeight')} to="/shop" more={t('home.seeAll')} />
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {s.heights.map((h) => (
-                  <Link key={h.height} to={`/shop?height=${h.height}`} className="group relative grid gap-2 overflow-hidden rounded-3xl border border-line bg-surface p-5 hover:border-ink">
+                  <Link key={h.height} to={`/shop?height=${h.height}`} className="group relative grid content-start gap-2 overflow-hidden rounded-2xl border border-line bg-surface p-2.5 hover:border-ink sm:rounded-3xl sm:p-5">
                     {h.sample
                       ? <span className="block overflow-hidden rounded-2xl transition duration-300 group-hover:-translate-y-1"><ProductImage product={h.sample} /></span>
                       : <ShoeArt colors={['grey', 'white']} height={h.height} className="w-full transition duration-300 group-hover:-translate-y-1 group-hover:-rotate-3" />}
-                    <span className="flex items-baseline justify-between">
-                      <span className="text-lg font-bold">{t(`filters.quick.${h.height}`)}</span>
-                      <span className="text-sm text-muted">{t('home.count', { n: h.count })}</span>
+                    <span className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+                      <span className="text-sm font-bold sm:text-lg">{t(`filters.quick.${h.height}`)}</span>
+                      <span className="text-xs text-muted sm:text-sm">{t('home.count', { n: h.count })}</span>
                     </span>
                   </Link>
                 ))}

@@ -110,3 +110,13 @@ test('addableQty caps by stock and the 10-per-line limit, minus what is already 
   assert.equal(addableQty(0), 0);
   assert.equal(addableQty(2, 3), 0);  // never negative
 });
+
+test('wishlist keeps valid unique slugs and toggles newest first', async () => {
+  const { MAX_WISHLIST, parseStoredWishlist, toggleSlug } = await import('../src/features/wishlist/wishlist.js');
+  assert.deepEqual(parseStoredWishlist('["kobe-6-protro","kobe-6-protro","Bad Slug",7,"kobe-8"]'), ['kobe-6-protro', 'kobe-8']);
+  for (const bad of ['not json', '{"a":1}', null]) assert.deepEqual(parseStoredWishlist(bad), []);
+  assert.deepEqual(toggleSlug(['a'], 'b'), ['b', 'a']);
+  assert.deepEqual(toggleSlug(['b', 'a'], 'b'), ['a']);
+  const full = Array.from({ length: MAX_WISHLIST }, (_, i) => `s${i}`);
+  assert.equal(toggleSlug(full, 'new').length, MAX_WISHLIST);
+});

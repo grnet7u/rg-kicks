@@ -4,6 +4,8 @@ import { useToast } from '../components/Toast.jsx';
 import QtyStepper from '../components/QtyStepper.jsx';
 import { addableQty } from '../features/cart/cart.js';
 import { useCart } from '../features/cart/CartProvider.jsx';
+import { flyToCart } from '../features/cart/flyToCart.js';
+import { WishlistButton } from '../features/catalog/CardActions.jsx';
 import Status from '../components/Status.jsx';
 import { fetchProduct } from '../features/catalog/api.js';
 import { Price } from '../features/catalog/ProductCard.jsx';
@@ -34,6 +36,7 @@ export default function ProductPage() {
 
   function addToCart() {
     cart.add(selected.id, amount);
+    flyToCart(document.querySelector('[data-gallery-main] img'));
     toast(`${product.name} · EU ${Number(selected.size_eu)} × ${amount} — ${t('product.added')}`, { action: { label: t('product.viewCart'), to: '/cart' } });
     setQty(1);
   }
@@ -83,6 +86,7 @@ export default function ProductPage() {
                 className="min-h-12 flex-1 rounded-full bg-ink px-6 font-medium text-inverse disabled:opacity-40">
                 {t('product.addToCart')}{selected && max > 0 && amount > 1 ? ` · ${amount}` : ''}
               </button>
+              <WishlistButton product={product} className="size-12 border border-line bg-surface! text-ink!" />
             </div>
             <p role="status" className="text-sm text-muted">
               {!selected ? t('product.pickSize')

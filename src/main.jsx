@@ -7,6 +7,7 @@ import { AuthProvider } from './features/auth/AuthProvider.jsx';
 import AdminLayout from './features/admin/AdminLayout.jsx';
 import RequireAuth from './features/auth/RequireAuth.jsx';
 import { CartProvider } from './features/cart/CartProvider.jsx';
+import { WishlistProvider } from './features/wishlist/WishlistProvider.jsx';
 import { PreferencesProvider } from './lib/preferences.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import AdminCustomersPage from './pages/AdminCustomersPage.jsx';
@@ -26,6 +27,7 @@ import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ShopPage from './pages/ShopPage.jsx';
 import SignInPage from './pages/SignInPage.jsx';
 import SignUpPage from './pages/SignUpPage.jsx';
+import WishlistPage from './pages/WishlistPage.jsx';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(
@@ -33,6 +35,7 @@ createRoot(document.getElementById('root')).render(
     <PreferencesProvider>
       <AuthProvider>
         <CartProvider>
+        <WishlistProvider>
           <BrowserRouter>
             <ToastProvider>
             <Routes>
@@ -41,6 +44,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="/shop" element={<ShopPage />} />
                 <Route path="/product/:slug" element={<ProductPage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/sign-in" element={<SignInPage />} />
                 <Route path="/sign-up" element={<SignUpPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -66,6 +70,7 @@ createRoot(document.getElementById('root')).render(
             </Routes>
             </ToastProvider>
           </BrowserRouter>
+        </WishlistProvider>
         </CartProvider>
       </AuthProvider>
     </PreferencesProvider>
