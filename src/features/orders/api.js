@@ -25,7 +25,7 @@ export async function fetchMyOrders(userId) {
 
 export async function fetchOrder(id) {
   const { data, error } = await supabase.from('orders')
-    .select('id, created_at, subtotal_mnt, delivery_fee_mnt, total_mnt, payment_status, fulfillment_status, district, address, phone, order_items(id, product_name, size_eu, quantity, unit_price_mnt, variant:product_variants(product:products(slug, name, colors, height, category:categories(name_en), product_images(storage_path, alt, position)))), payments(transaction_ref, status, follow_up_url, amount_mnt)')
+    .select('id, created_at, subtotal_mnt, delivery_fee_mnt, total_mnt, payment_status, fulfillment_status, district, address, phone, order_items(id, product_name, size_eu, quantity, unit_price_mnt, variant:product_variants(product:products(slug, name, colors, height, category:categories(name_en), product_images(storage_path, alt, position)))), payments(transaction_ref, status, follow_up_url, qr_text, bank_links, amount_mnt)')
     .eq('id', id)
     .order('id', { referencedTable: 'order_items' })
     .maybeSingle();

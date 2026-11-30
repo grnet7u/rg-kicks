@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { usePreferences } from '../../lib/preferences.jsx';
 import { formatMnt } from '../catalog/filters.js';
-import { POLL_LIMIT, POLL_MS, qrTarget } from './payment.js';
+import { POLL_LIMIT, POLL_MS, qrTarget, safeBankLinks } from './payment.js';
 
 // Payment window: QR, order items and totals, live status. It never marks anything paid itself;
 // "paid" only appears after the database accepted a server-verified Botxon (QPay) payment.
@@ -14,6 +14,7 @@ export default function PaymentDialog({ order, open, onClose, onRefresh, refresh
   const payment = order.payments?.[0];
   const target = qrTarget(payment, `${window.location.origin}/orders/${order.id}`);
   const pending = order.payment_status === 'pending';
+  const banks = pending ? safeBankLinks(payment?.bank_links) : [];
 
   useEffect(() => {
     const d = dialog.current;
@@ -62,8 +63,24 @@ export default function PaymentDialog({ order, open, onClose, onRefresh, refresh
           <p className="text-3xl font-bold tracking-tight">{formatMnt(order.total_mnt)}</p>
           {target.demo ? (
             <p role="note" className="rounded-xl border border-dashed border-ink/40 p-2 text-xs">{t('pay.demoQr')}</p>
-          ) : (
-            <a href={target.text} target="_blank" rel="noreferrer" className="btn btn-primary w-full">{t('pay.openPayment')}</a>
+          ) : payment?.follow_up_url && (
+            <a href={payment.follow_up_url} target="_blank" rel="noreferrer" className="btn btn-primary w-full">{t('pay.openPayment')}</a>
+          )}
+          {banks.length > 0 && (
+            // Deeplinks open a bank app, so they matter on phones; on desktop the QR is enough.
+            <section aria-labelledby="pay-banks" className="grid w-full gap-2 md:hidden">
+              <h3 id="pay-banks" className="text-sm font-semibold">{t('pay.banks')}</h3>
+              <ul className="grid grid-cols-3 gap-2">
+                {banks.map((b) => (
+                  <li key={b.link}>
+                    <a href={b.link} className="grid min-h-20 justify-items-center gap-1 rounded-xl border border-line p-2 text-xs hover:bg-ink/5 focus-visible:outline-2">
+                      {b.logo ? <img src={b.logo} alt="" width="32" height="32" loading="lazy" className="size-8 rounded-lg" /> : <Icon name="zap" />}
+                      <span className="line-clamp-2">{b.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
 

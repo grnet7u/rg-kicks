@@ -53,6 +53,26 @@ test('payment QR uses only an https Bonum URL; otherwise it is a labelled demo',
   assert.deepEqual(qrTarget({ follow_up_url: 'http://evil.example' }, order), { text: order, demo: true });
   assert.deepEqual(qrTarget({ follow_up_url: null }, order), { text: order, demo: true });
   assert.deepEqual(qrTarget(undefined, order), { text: order, demo: true });
+  // Botxon qrText is what bank apps scan, so it beats the short URL.
+  assert.deepEqual(qrTarget({ qr_text: '0002010102121531...', follow_up_url: 'https://s.qpay.mn/x' }, order), { text: '0002010102121531...', demo: false });
+  assert.deepEqual(qrTarget({ qr_text: '  ', follow_up_url: 'https://s.qpay.mn/x' }, order), { text: 'https://s.qpay.mn/x', demo: false });
+});
+
+test('bank deeplinks: app schemes kept, script schemes and non-https logos dropped', async () => {
+  const { safeBankLinks } = await import('../src/features/orders/payment.js');
+  assert.deepEqual(safeBankLinks([
+    { name: 'Khan bank', logo: 'https://qpay.mn/khan.png', link: 'khanbank://q?qPay_QRcode=abc' },
+    { name: 'Web', logo: 'http://insecure/logo.png', link: 'https://s.qpay.mn/x' },
+    { name: 'Bad', logo: '', link: 'javascript:alert(1)' },
+    { name: 'Bad2', link: ' JavaScript:alert(1)' },
+    { name: 'Data', link: 'data:text/html,hi' },
+    { name: '', link: 'tdbbank://q' },
+    { name: 'NoLink' },
+  ]), [
+    { name: 'Khan bank', link: 'khanbank://q?qPay_QRcode=abc', logo: 'https://qpay.mn/khan.png' },
+    { name: 'Web', link: 'https://s.qpay.mn/x', logo: null },
+  ]);
+  assert.deepEqual(safeBankLinks(null), []);
 });
 
 test('every demo address passes the delivery rules and is marked as demo', async () => {
