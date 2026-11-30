@@ -121,3 +121,13 @@ test('Nike size guide converts EU sizes and finds a size from foot length (size 
   assert.equal(findSize('abc'), null);
   assert.equal(sizeRow(39), null);
 });
+
+test('magnifier lens centres the zoomed point under the cursor', async () => {
+  const { lensStyle } = await import('../src/features/catalog/magnifier.js');
+  const s = lensStyle(100, 50, 400, 400, 2, 180);
+  assert.equal(s.left, 10);
+  assert.equal(s.top, -40);
+  assert.equal(s.backgroundSize, '800px 800px');
+  // Point (100,50) becomes (200,100) when zoomed; shifting by -110,-10 puts it at the lens centre (90,90).
+  assert.equal(s.backgroundPosition, '-110px -10px');
+});

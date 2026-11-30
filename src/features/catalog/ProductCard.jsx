@@ -4,10 +4,13 @@ import { imageUrl } from './api.js';
 import { formatMnt } from './filters.js';
 import ShoeArt from './ShoeArt.jsx';
 
+export const sortedImages = (product) => [...(product.product_images ?? [])].sort((a, b) => a.position - b.position);
+
 export function ProductImage({ product, className = '' }) {
-  const image = [...(product.product_images ?? [])].sort((a, b) => a.position - b.position)[0];
+  const image = sortedImages(product)[0];
   if (image) {
-    return <img src={imageUrl(image)} alt={image.alt || product.name} className={`aspect-square w-full object-cover ${className}`} />;
+    // contain + white: the whole shoe stays visible even for non-square (4:5) photos.
+    return <img src={imageUrl(image)} alt={image.alt || product.name} className={`aspect-square w-full bg-white object-contain ${className}`} />;
   }
   // Original illustration until an approved photo is uploaded.
   return (

@@ -6,7 +6,8 @@ import { addableQty } from '../features/cart/cart.js';
 import { useCart } from '../features/cart/CartProvider.jsx';
 import Status from '../components/Status.jsx';
 import { fetchProduct } from '../features/catalog/api.js';
-import { Price, ProductImage } from '../features/catalog/ProductCard.jsx';
+import { Price } from '../features/catalog/ProductCard.jsx';
+import ProductGallery from '../features/catalog/ProductGallery.jsx';
 import Ratings from '../features/catalog/Ratings.jsx';
 import ReviewVideo from '../features/catalog/ReviewVideo.jsx';
 import SizeGuide from '../features/catalog/SizeGuide.jsx';
@@ -46,7 +47,7 @@ export default function ProductPage() {
         </div>
       ) : (
         <article className="grid gap-8 md:grid-cols-2">
-          <ProductImage product={product} className="rounded-3xl border border-line" />
+          <ProductGallery key={product.slug} product={product} />
           <div className="grid content-start gap-5">
             <Link to="/shop" className="w-fit text-sm text-muted underline">{t('product.back')}</Link>
             <h1 className="text-3xl font-bold tracking-tight">{product.name}</h1>
