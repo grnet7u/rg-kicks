@@ -118,9 +118,11 @@ test('SNKRS releases: status follows the date, only nike.com/launch links, upcom
   const { KOBE_RELEASES, releaseStatus, sortReleases } = await import('../src/features/catalog/releases.js');
   assert.equal(KOBE_RELEASES.length, 5);
   // SNKRS cards link to nike.com/launch; the rest to an https report and carry a season when undated.
+  // Every photo is credited.
   assert.ok(KOBE_RELEASES.every((r) => /^Kobe/.test(r.name) && (r.onSnkrs
     ? /^https:\/\/www\.nike\.com\/launch\/t\/[a-z0-9-]+$/.test(r.url)
     : /^https:\/\//.test(r.url) && (r.date || ['holiday2026', 'spring2027'].includes(r.season)))));
+  assert.ok(KOBE_RELEASES.every((r) => !r.image || (/^releases\/[a-z0-9-]+\.jpg$/.test(r.image) && r.credit)));
   assert.equal(releaseStatus({ date: '2026-11-11' }, '2026-11-09'), 'upcoming');
   assert.equal(releaseStatus({ date: '2026-11-11' }, '2026-11-11'), 'released');
   assert.equal(releaseStatus({ date: null }, '2026-11-09'), 'listed');

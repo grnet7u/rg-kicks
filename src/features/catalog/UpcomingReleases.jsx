@@ -36,7 +36,7 @@ export default function UpcomingReleases() {
                     {r.image ? (
                       <figure className="grid w-full gap-1">
                         <img src={imageUrl({ storage_path: r.image })} alt={r.name} loading="lazy" className="aspect-square w-full rounded-lg bg-white object-contain" />
-                        <figcaption className="text-right text-[0.65rem] text-muted">{t('snkrs.photo')}</figcaption>
+                        <figcaption className="text-right text-[0.65rem] text-muted">{t('snkrs.photo', { credit: r.credit })}</figcaption>
                       </figure>
                     ) : <ShoeArt colors={r.colors} height={r.height} className="w-full -rotate-6 text-ink drop-shadow-lg" />}
                   </div>
