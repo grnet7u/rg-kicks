@@ -3,6 +3,7 @@ import Status from '../components/Status.jsx';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import { formatMnt } from '../features/catalog/filters.js';
 import { fetchMyOrders } from '../features/orders/api.js';
+import CancelOrder from '../features/orders/CancelOrder.jsx';
 import OrderItemsPreview from '../features/orders/OrderItemsPreview.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 import { useAsync } from '../lib/useAsync.js';
@@ -33,6 +34,7 @@ export default function OrdersPage() {
                   <span className="font-medium">{formatMnt(o.total_mnt)}</span>
                 </Link>
                 <OrderItemsPreview items={o.order_items} />
+                <div className="flex flex-wrap empty:hidden"><CancelOrder order={o} onDone={retry} /></div>
               </li>
             ))}
           </ul>

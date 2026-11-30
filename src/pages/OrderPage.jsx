@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import Status from '../components/Status.jsx';
-import { useToast } from '../components/Toast.jsx';
 import { formatMnt } from '../features/catalog/filters.js';
-import { cancelOrder, checkPayment, fetchOrder } from '../features/orders/api.js';
+import { checkPayment, fetchOrder } from '../features/orders/api.js';
+import CancelOrder from '../features/orders/CancelOrder.jsx';
 import { districtLabel } from '../features/orders/delivery.js';
 import { ProductImage } from '../features/catalog/ProductCard.jsx';
 import PaymentDialog from '../features/orders/PaymentDialog.jsx';
@@ -20,19 +20,6 @@ export default function OrderPage() {
   // RLS returns nothing for another customer's order, which shows as "not found".
   // Every load (and each payment-window refresh) first asks the server to re-check QPay.
   const { status, data: order, retry } = useAsync(() => (validId ? checkPayment(Number(id)).then(() => fetchOrder(id)) : Promise.resolve(null)), id);
-
-  const [confirming, setConfirming] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-  const toast = useToast();
-
-  async function cancel() {
-    setCancelling(true);
-    const result = await cancelOrder(Number(id)).catch(() => null);
-    setCancelling(false);
-    setConfirming(false);
-    toast(t(result === 'cancelled' ? 'orders.cancelled' : 'orders.cancelFailed'));
-    retry();
-  }
 
   if (status === 'loading' && !order) return <p>{t('state.loading')}</p>;
 
@@ -57,17 +44,8 @@ export default function OrderPage() {
               <p role="status" className="text-sm text-muted">{t('orders.awaitingPayment')}</p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => setPaying(true)} className="btn btn-primary"><Icon name="zap" />{t('pay.open')}</button>
-                {order.fulfillment_status === 'unfulfilled' && !confirming && (
-                  <button type="button" onClick={() => setConfirming(true)} className="btn btn-ghost">{t('orders.cancel')}</button>
-                )}
+                <CancelOrder order={order} onDone={retry} />
               </div>
-              {confirming && (
-                <div role="group" aria-label={t('orders.cancel')} className="flex w-full flex-wrap items-center gap-2 text-sm">
-                  <p className="mr-auto">{t('orders.cancelAsk')}</p>
-                  <button type="button" onClick={cancel} disabled={cancelling} className="btn btn-primary">{t('orders.cancelConfirm')}</button>
-                  <button type="button" onClick={() => setConfirming(false)} className="btn btn-ghost">{t('orders.cancelKeep')}</button>
-                </div>
-              )}
             </div>
           )}
           <PaymentDialog order={order} open={paying} onClose={() => setPaying(false)} onRefresh={retry} refreshing={status === 'loading'} />
