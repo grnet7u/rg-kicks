@@ -72,16 +72,18 @@ async function ensureInvoice(order) {
     const invoice = await botxonRequest(botxon, '/invoices', {
       amount: order.total_mnt, orderRef: order.transaction_ref, description: `R&G kicks #${order.order_id}`,
     });
-    if (!invoice?.id || !/^https:\/\/\S+$/.test(invoice.shortUrl ?? '')) throw new Error('botxon_bad_response');
+    // Live Botxon answers shortUrl: null, so the QR text (what bank apps scan) is the required part.
+    const qrText = typeof invoice?.qrText === 'string' && invoice.qrText.trim() && invoice.qrText.length <= 2000 ? invoice.qrText : null;
+    const shortUrl = /^https:\/\/\S+$/.test(invoice?.shortUrl ?? '') ? invoice.shortUrl : null;
+    if (!invoice?.id || !qrText) throw new Error('botxon_bad_response');
     // Links are filtered again when rendered (safeBankLinks); here only the shape is kept.
     const bankLinks = (Array.isArray(invoice.urls) ? invoice.urls : []).slice(0, 30)
       .filter((u) => typeof u?.link === 'string')
       .map((u) => ({ name: String(u.name ?? '').slice(0, 80), logo: String(u.logo ?? ''), link: u.link }));
     await admin.from('payments').update({
-      invoice_id: String(invoice.id), follow_up_url: invoice.shortUrl, bank_links: bankLinks,
-      qr_text: typeof invoice.qrText === 'string' && invoice.qrText.length <= 2000 ? invoice.qrText : null,
+      invoice_id: String(invoice.id), follow_up_url: shortUrl, bank_links: bankLinks, qr_text: qrText,
     }).eq('id', claimed.id);
-    return invoice.shortUrl;
+    return shortUrl;
   } catch (e) {
     // shortcut: if Botxon created the invoice but the answer was lost, a retry opens a second one.
     // Payment still matches by orderRef + amount, so either invoice settles the order.
