@@ -24,6 +24,9 @@ export function parseStoredCart(raw) {
   return lines;
 }
 
+// How many more of one size can still go into the cart: stock and the per-line cap, minus what is there.
+export const addableQty = (stock, inCart = 0) => Math.max(0, Math.min(MAX_QTY, stock) - inCart);
+
 export function addLine(lines, variantId, qty = 1) {
   const existing = lines.find((l) => l.variantId === variantId);
   if (!existing) return [...lines, { variantId, qty: Math.min(qty, MAX_QTY) }];

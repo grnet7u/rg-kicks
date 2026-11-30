@@ -72,3 +72,13 @@ test('profile summary: spent counts paid only, pairs skip failed orders', async 
   assert.equal(initials('Демо Хэрэглэгч 1', 'x@y.test'), 'ДХ');
   assert.equal(initials('  ', 'bat@y.test'), 'B');
 });
+
+test('addableQty caps by stock and the 10-per-line limit, minus what is already in the cart', async () => {
+  const { addableQty } = await import('../src/features/cart/cart.js');
+  assert.equal(addableQty(5), 5);
+  assert.equal(addableQty(5, 2), 3);
+  assert.equal(addableQty(5, 5), 0);
+  assert.equal(addableQty(50, 4), 6); // MAX_QTY 10
+  assert.equal(addableQty(0), 0);
+  assert.equal(addableQty(2, 3), 0);  // never negative
+});
