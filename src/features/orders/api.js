@@ -32,3 +32,10 @@ export async function fetchOrder(id) {
   if (error) throw error;
   return data;
 }
+
+// Postgres checks the owner and that the order is unpaid; returns 'cancelled' or a reason code.
+export async function cancelOrder(orderId) {
+  const { data, error } = await supabase.rpc('cancel_order', { p_order: orderId });
+  if (error) throw error;
+  return data;
+}

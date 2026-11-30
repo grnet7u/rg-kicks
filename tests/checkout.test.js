@@ -190,6 +190,27 @@ describe('checkout transaction on the local stack', { skip: !stack && 'local Sup
     assert.deepEqual(saved.payments, [{ status: 'paid', invoice_id: args.p_invoice_id }]);
   });
 
+  test('only the owner cancels an unpaid order; stock comes back; paid orders stay', async () => {
+    await setStock(variant.a, 5);
+    const [owner, other] = [await makeUser(), await makeUser()];
+    const { data: [order] } = await checkout(owner, [{ variantId: variant.a, qty: 2 }]);
+    assert.equal(await stockOf(variant.a), 3);
+
+    assert.equal((await other.client.rpc('cancel_order', { p_order: order.order_id })).data, 'not_found');
+    assert.ok((await createClient(stack.url, stack.anon, options).rpc('cancel_order', { p_order: order.order_id })).error);
+    assert.equal((await owner.client.rpc('cancel_order', { p_order: order.order_id })).data, 'cancelled');
+    assert.equal(await stockOf(variant.a), 5);
+    assert.equal((await owner.client.rpc('cancel_order', { p_order: order.order_id })).data, 'not_cancellable'); // no double restock
+    assert.equal(await stockOf(variant.a), 5);
+    const { data: saved } = await service.from('orders').select('payment_status, fulfillment_status, payments(status)').eq('id', order.order_id).single();
+    assert.deepEqual([saved.payment_status, saved.fulfillment_status, saved.payments[0].status], ['failed', 'cancelled', 'failed']);
+
+    const { data: [paid] } = await checkout(owner, [{ variantId: variant.a, qty: 1 }]);
+    await service.rpc('mark_payment_paid', { p_ref: paid.transaction_ref, p_invoice_id: `inv-${randomUUID()}`, p_amount: paid.total_mnt });
+    assert.equal((await owner.client.rpc('cancel_order', { p_order: paid.order_id })).data, 'already_paid');
+    assert.equal(await stockOf(variant.a), 4);
+  });
+
   // Needs `npx supabase functions serve` (or a stack that serves functions).
   test('checkout Edge Function requires a session and ignores client prices', async (t) => {
     const url = `${stack.url}/functions/v1/checkout`;
