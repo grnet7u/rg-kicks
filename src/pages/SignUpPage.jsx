@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router';
 import { Field, Notice, primaryButton } from '../components/Field.jsx';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import { errorKey, signUp } from '../features/auth/api.js';
+import SocialSignIn from '../features/auth/SocialSignIn.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 
 export default function SignUpPage() {
@@ -42,6 +43,7 @@ export default function SignUpPage() {
     <form onSubmit={submit} className="mx-auto grid w-full max-w-sm gap-4">
       <h1 className="text-3xl font-bold tracking-tight">{t('auth.signUp')}</h1>
       <Notice tone="error">{state.error}</Notice>
+      <SocialSignIn next="/account" />
       <Field label={t('auth.email')} name="email" type="email" autoComplete="email" required />
       <Field label={t('auth.password')} name="password" type="password" autoComplete="new-password" minLength={8} required hint={t('auth.passwordHint')} />
       <Field label={t('auth.confirm')} name="confirm" type="password" autoComplete="new-password" minLength={8} required />

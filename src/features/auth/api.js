@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase.js';
+import { supabase, supabaseConfig } from '../../lib/supabase.js';
 
 const origin = () => window.location.origin;
 
@@ -20,6 +20,19 @@ async function run(promise) {
 
 export const signIn = (email, password) => run(supabase.auth.signInWithPassword({ email, password }));
 export const signOut = () => run(supabase.auth.signOut());
+
+export const OAUTH_PROVIDERS = ['google', 'apple', 'facebook'];
+
+// Social sign-in: the browser leaves for Google/Apple/Facebook and comes back to `next`, where
+// supabase-js finishes the session. Returns false when the provider is switched off in Supabase
+// (Dashboard → Authentication → Providers), so the page can say so instead of opening a raw error.
+export async function signInWithProvider(provider, next) {
+  const res = await fetch(`${supabaseConfig.url}/auth/v1/settings`, { headers: { apikey: supabaseConfig.key } });
+  const settings = res.ok ? await res.json() : null;
+  if (!settings?.external?.[provider]) return false;
+  await run(supabase.auth.signInWithOAuth({ provider, options: { redirectTo: `${origin()}${safeNext(next)}` } }));
+  return true;
+}
 
 export async function signUp(email, password) {
   const data = await run(supabase.auth.signUp({

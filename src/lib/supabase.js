@@ -7,3 +7,5 @@ const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 // null when .env.local is missing, so pages can show a setup message instead of crashing.
 export const supabase = url && key ? createClient(url, key) : null;
+// Public values (VITE_), used to read the project's public auth settings.
+export const supabaseConfig = { url, key };

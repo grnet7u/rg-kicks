@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Field, Notice, primaryButton } from '../components/Field.jsx';
 import { useAuth } from '../features/auth/AuthProvider.jsx';
 import { errorKey, safeNext, signIn } from '../features/auth/api.js';
+import SocialSignIn from '../features/auth/SocialSignIn.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
 
 export default function SignInPage() {
@@ -34,6 +35,7 @@ export default function SignInPage() {
     <form onSubmit={submit} className="mx-auto grid w-full max-w-sm gap-4">
       <h1 className="text-3xl font-bold tracking-tight">{t('auth.signIn')}</h1>
       <Notice tone="error">{error}</Notice>
+      <SocialSignIn next={next} />
       <Field label={t('auth.email')} name="email" type="email" autoComplete="email" required />
       <Field label={t('auth.password')} name="password" type="password" autoComplete="current-password" required />
       <button className={primaryButton} disabled={busy}>{busy ? t('state.loading') : t('auth.signIn')}</button>
