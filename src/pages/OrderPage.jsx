@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import Status from '../components/Status.jsx';
 import { formatMnt } from '../features/catalog/filters.js';
-import { fetchOrder } from '../features/orders/api.js';
+import { checkPayment, fetchOrder } from '../features/orders/api.js';
 import { districtLabel } from '../features/orders/delivery.js';
 import { ProductImage } from '../features/catalog/ProductCard.jsx';
 import PaymentDialog from '../features/orders/PaymentDialog.jsx';
@@ -17,7 +17,8 @@ export default function OrderPage() {
   const [paying, setPaying] = useState(Boolean(useLocation().state?.pay));
   const validId = /^\d+$/.test(id);
   // RLS returns nothing for another customer's order, which shows as "not found".
-  const { status, data: order, retry } = useAsync(() => (validId ? fetchOrder(id) : Promise.resolve(null)), id);
+  // Every load (and each payment-window refresh) first asks the server to re-check QPay.
+  const { status, data: order, retry } = useAsync(() => (validId ? checkPayment(Number(id)).then(() => fetchOrder(id)) : Promise.resolve(null)), id);
 
   if (status === 'loading' && !order) return <p>{t('state.loading')}</p>;
 

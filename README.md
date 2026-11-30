@@ -21,7 +21,7 @@ SWE334-ийн Nike Kobe пүүзний дэлгүүр. Энэ хавтас нь 
 ## Тохиргоо
 
 - Supabase төсөл бэлэн болсны дараа `.env.example`-ийг `.env.local` нэрээр хуулж, project URL болон publishable key бөглөнө. Эхлэх дэлгэцэд эдгээр утга шаардлагагүй.
-- Supabase migration-ууд `supabase/migrations/`, серверийн функцууд `supabase/functions/` дотор байна. Bonum-ийн шаардлагатай тохиргооны нэрс `supabase/functions/.env.example` файлд бий. Бодит утгыг Supabase-ийн **Edge Function Secrets** дотор оруулна.
+- Supabase migration-ууд `supabase/migrations/`, серверийн функцууд `supabase/functions/` дотор байна. Bonum болон Botxon (QPay)-ийн шаардлагатай тохиргооны нэрс `supabase/functions/.env.example` файлд бий. Локал түлхүүрийг `supabase/functions/.env` (git-д орохгүй) файлд хийнэ. Бодит утгыг Supabase-ийн **Edge Function Secrets** дотор оруулна.
 - Claude Code төслийн тогтмол дүрмийг `CLAUDE.md`-ээс уншина. Ажлын дараалал, ERD, шалгалт болон демогийн явцыг `docs/IMPLEMENTATION.md` дээр хөтөлнө.
 - Өөрчлөлт бүрийн дараа `npm.cmd test`, `npm.cmd run build` ажиллуулна. Git дээр өөрийн нэр, имэйлээ тохируулаад хийсэн ажлаа үе шат бүрээр нь тусад нь commit хийнэ.
 

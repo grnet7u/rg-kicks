@@ -1,5 +1,5 @@
 // Customer profile dashboard numbers from the customer's own orders (RLS returns only theirs).
-// "Spent" counts paid orders only, i.e. payments confirmed by the verified Bonum webhook.
+// "Spent" counts paid orders only, i.e. payments confirmed by the server-verified Botxon (QPay) payment.
 export function customerSummary(orders) {
   const live = orders.filter((o) => o.payment_status === 'pending' || o.payment_status === 'paid');
   return {

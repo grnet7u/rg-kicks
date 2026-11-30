@@ -8,6 +8,11 @@ export async function createCheckout(body) {
   throw { code: code ?? 'server_error' };
 }
 
+// Asks the server to re-check the invoice with Botxon. Failures are ignored: the order refetch shows the truth.
+export async function checkPayment(orderId) {
+  await supabase.functions.invoke('payment-status', { body: { orderId } }).catch(() => null);
+}
+
 // RLS returns only the signed-in customer's orders (admins see all; this page is for customers).
 export async function fetchMyOrders(userId) {
   const { data, error } = await supabase.from('orders')

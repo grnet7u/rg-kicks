@@ -157,6 +157,24 @@ describe('checkout transaction on the local stack', { skip: !stack && 'local Sup
     assert.equal(await stockOf(variant.last), 0);
   });
 
+  test('mark_payment_paid is server-only, checks amount and applies once', async () => {
+    await setStock(variant.a, 5);
+    const user = await makeUser();
+    const { data: [order] } = await checkout(user, [{ variantId: variant.a, qty: 1 }]);
+    const args = { p_ref: order.transaction_ref, p_invoice_id: `inv-${randomUUID()}`, p_amount: order.total_mnt };
+
+    const denied = await user.client.rpc('mark_payment_paid', args);
+    assert.equal(denied.error?.code, '42501');
+    assert.equal((await service.rpc('mark_payment_paid', { ...args, p_amount: order.total_mnt - 1 })).data, 'amount_mismatch');
+    assert.equal((await service.rpc('mark_payment_paid', { ...args, p_ref: 'RG0-unknown' })).data, 'unknown_ref');
+    assert.equal((await service.rpc('mark_payment_paid', args)).data, 'paid');
+    assert.equal((await service.rpc('mark_payment_paid', args)).data, 'already_paid');
+
+    const { data: saved } = await service.from('orders').select('payment_status, payments(status, invoice_id)').eq('id', order.order_id).single();
+    assert.equal(saved.payment_status, 'paid');
+    assert.deepEqual(saved.payments, [{ status: 'paid', invoice_id: args.p_invoice_id }]);
+  });
+
   // Needs `npx supabase functions serve` (or a stack that serves functions).
   test('checkout Edge Function requires a session and ignores client prices', async (t) => {
     const url = `${stack.url}/functions/v1/checkout`;

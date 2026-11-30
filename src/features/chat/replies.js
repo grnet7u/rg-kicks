@@ -10,7 +10,7 @@ const T = {
   mn: {
     hello: 'Сайн байна уу! Би R&G kicks-ийн демо туслах. Доорх товчоос сонгоорой.',
     delivery: `Зөвхөн Улаанбаатар хотод хүргэнэ. Барааны дүн ${formatMnt(FREE_DELIVERY_OVER)}-с их бол хүргэлт үнэгүй, бусад тохиолдолд ${formatMnt(DELIVERY_FEE)}.`,
-    payment: 'Төлбөрийг checkout хуудсаар Bonum (sandbox) ашиглан хийнэ. Төлөх дүнг сервер тооцдог. Чатад төлбөр, нууц үг, хаягаа бүү бичээрэй.',
+    payment: 'Төлбөрийг checkout хийсний дараа QPay-ээр (Botxon) хийнэ. Төлөх дүнг сервер тооцдог. Чатад төлбөр, нууц үг, хаягаа бүү бичээрэй.',
     sale: (n) => (n ? `Одоо ${n} пүүз хямдралтай байна:` : 'Одоогоор хямдралтай пүүз алга.'),
     budget: `${formatMnt(BUDGET)}-с ихгүй үнэтэй пүүз:`,
     high: 'Өндөр ба дунд түрийтэй пүүз:',
@@ -20,7 +20,7 @@ const T = {
   en: {
     hello: "Hi! I'm the R&G kicks demo assistant. Pick a button below.",
     delivery: `We deliver within Ulaanbaatar only. Delivery is free when your items total more than ${formatMnt(FREE_DELIVERY_OVER)}, otherwise ${formatMnt(DELIVERY_FEE)}.`,
-    payment: "You pay on the checkout page through Bonum (sandbox). The server calculates the total. Please don't share payment details, passwords or your address in chat.",
+    payment: "After checkout you pay with QPay (via Botxon). The server calculates the total. Please don't share payment details, passwords or your address in chat.",
     sale: (n) => (n ? `${n} shoes are on sale right now:` : 'Nothing is on sale right now.'),
     budget: `Shoes at or under ${formatMnt(BUDGET)}:`,
     high: 'High- and mid-top shoes:',

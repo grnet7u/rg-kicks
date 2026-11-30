@@ -1,6 +1,7 @@
 // Browser-facing checkout. Authenticates the caller, then lets the create_checkout SQL
 // transaction price, reserve and save the order. Plain JavaScript in a .ts file (Deno default).
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
+import { botxonConfig, botxonRequest } from '../_shared/botxon.js';
 
 const cors = {
   'Access-Control-Allow-Origin': '*', // auth is the bearer token, not cookies
@@ -18,6 +19,7 @@ const CLIENT_ERRORS = {
 const admin = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+const botxon = botxonConfig(Deno.env);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -51,7 +53,33 @@ Deno.serve(async (req) => {
   }
 
   const [order] = data;
-  // shortcut: Bonum invoice creation is not wired yet (no sandbox credentials), so the payment
-  // stays 'initiating' and no payment URL is returned; add the invoice call here once Phase 0 is done.
-  return json({ orderId: order.order_id, totalMnt: order.total_mnt, created: order.created, paymentUrl: null });
+  const paymentUrl = await ensureInvoice(order);
+  return json({ orderId: order.order_id, totalMnt: order.total_mnt, created: order.created, paymentUrl });
 });
+
+// Creates the Botxon (QPay) invoice outside the order transaction, at most once per payment.
+async function ensureInvoice(order) {
+  if (!botxon.key) return null; // keys not configured: the order stays 'awaiting payment'
+  // Only one request wins initiating → pending, so retries never open a second invoice.
+  const { data: claimed } = await admin.from('payments').update({ status: 'pending' })
+    .eq('transaction_ref', order.transaction_ref).eq('status', 'initiating').is('invoice_id', null)
+    .select('id').maybeSingle();
+  if (!claimed) {
+    const { data: existing } = await admin.from('payments').select('follow_up_url').eq('transaction_ref', order.transaction_ref).maybeSingle();
+    return existing?.follow_up_url ?? null;
+  }
+  try {
+    const invoice = await botxonRequest(botxon, '/invoices', {
+      amount: order.total_mnt, orderRef: order.transaction_ref, description: `R&G kicks #${order.order_id}`,
+    });
+    if (!invoice?.id || !/^https:\/\/\S+$/.test(invoice.shortUrl ?? '')) throw new Error('botxon_bad_response');
+    await admin.from('payments').update({ invoice_id: String(invoice.id), follow_up_url: invoice.shortUrl }).eq('id', claimed.id);
+    return invoice.shortUrl;
+  } catch (e) {
+    // shortcut: if Botxon created the invoice but the answer was lost, a retry opens a second one.
+    // Payment still matches by orderRef + amount, so either invoice settles the order.
+    console.error('botxon invoice failed', e.message);
+    await admin.from('payments').update({ status: 'initiating' }).eq('id', claimed.id);
+    return null;
+  }
+}

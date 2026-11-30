@@ -6,7 +6,7 @@ import { formatMnt } from '../catalog/filters.js';
 import { POLL_LIMIT, POLL_MS, qrTarget } from './payment.js';
 
 // Payment window: QR, order items and totals, live status. It never marks anything paid itself;
-// "paid" only appears after the database accepted a verified Bonum webhook.
+// "paid" only appears after the database accepted a server-verified Botxon (QPay) payment.
 export default function PaymentDialog({ order, open, onClose, onRefresh, refreshing }) {
   const { t } = usePreferences();
   const dialog = useRef(null);
@@ -63,7 +63,7 @@ export default function PaymentDialog({ order, open, onClose, onRefresh, refresh
           {target.demo ? (
             <p role="note" className="rounded-xl border border-dashed border-ink/40 p-2 text-xs">{t('pay.demoQr')}</p>
           ) : (
-            <a href={target.text} target="_blank" rel="noreferrer" className="btn btn-primary w-full">{t('pay.openBonum')}</a>
+            <a href={target.text} target="_blank" rel="noreferrer" className="btn btn-primary w-full">{t('pay.openPayment')}</a>
           )}
         </div>
 

@@ -1,5 +1,5 @@
 // Admin dashboard numbers, computed from rows the admin can already read. Kept out of JSX for tests.
-// Revenue counts only orders whose payment is 'paid' (set solely by the verified Bonum webhook).
+// Revenue counts only orders whose payment is 'paid' (set solely by the server-verified Botxon (QPay) payment).
 
 const LIVE = ['pending', 'paid']; // failed/expired orders released their stock and money
 const dayKey = (date) => date.toISOString().slice(0, 10);
