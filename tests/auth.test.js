@@ -24,9 +24,9 @@ test('every auth error key has a message', () => {
   }
 });
 
-test('social sign-in offers Google, Apple and Facebook with messages in both languages', async () => {
+test('social sign-in offers Google and Facebook with messages in both languages', async () => {
   const { OAUTH_PROVIDERS } = await import('../src/features/auth/api.js');
-  assert.deepEqual(OAUTH_PROVIDERS, ['google', 'apple', 'facebook']);
+  assert.deepEqual(OAUTH_PROVIDERS, ['google', 'facebook']);
   for (const lang of ['mn', 'en']) {
     for (const key of ['auth.oauth.continue', 'auth.oauth.off', 'auth.or']) assert.ok(messages[lang][key], `${lang} ${key}`);
   }

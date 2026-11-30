@@ -21,9 +21,9 @@ async function run(promise) {
 export const signIn = (email, password) => run(supabase.auth.signInWithPassword({ email, password }));
 export const signOut = () => run(supabase.auth.signOut());
 
-export const OAUTH_PROVIDERS = ['google', 'apple', 'facebook'];
+export const OAUTH_PROVIDERS = ['google', 'facebook'];
 
-// Social sign-in: the browser leaves for Google/Apple/Facebook and comes back to `next`, where
+// Social sign-in: the browser leaves for Google/Facebook and comes back to `next`, where
 // supabase-js finishes the session. Returns false when the provider is switched off in Supabase
 // (Dashboard → Authentication → Providers), so the page can say so instead of opening a raw error.
 export async function signInWithProvider(provider, next) {
