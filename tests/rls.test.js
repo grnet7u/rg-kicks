@@ -78,7 +78,8 @@ describe('RLS on the local stack', { skip: !stack && 'local Supabase not running
     await visitor.from('products').update({ price_mnt: 1 }).eq('slug', 'kobe-6-protro');
     const { data: kobe6 } = await visitor.from('products').select('price_mnt').eq('slug', 'kobe-6-protro').single();
     assert.notEqual(kobe6.price_mnt, 1);
-    assert.equal((await visitor.from('orders').select('id')).data.length, 0);
+    // Visitors have no grant on orders at all (explicit_api_grants), not just zero rows.
+    assert.equal((await visitor.from('orders').select('id')).error?.code, '42501');
     assert.equal((await visitor.from('profiles').select('id')).error?.code, '42501');
   });
 
