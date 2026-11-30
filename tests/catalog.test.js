@@ -83,6 +83,14 @@ test('home sections pick the top-rated hero, sale items, heights and collections
   assert.deepEqual(s.topRated.map((x) => x.slug), ['b', 'a']); // unrated products are left out
   assert.deepEqual(s.onSale.map((x) => x.slug), ['a']);
   assert.deepEqual(s.heights.map((h) => [h.height, h.count]), [['low', 2], ['mid', 0], ['high', 1]]);
+  assert.deepEqual(s.heights.map((h) => h.sample?.slug ?? null), [null, null, null]); // no photos → illustration
+  const photo = { product_images: [{ storage_path: 'x.jpg', position: 0 }] };
+  const withPhotos = homeSections([
+    p('top', 'kobe-1', 'low', 1000, r(10)), // best rated but no photo: skipped
+    p('ok', 'kobe-3', 'low', 279000, r(6), photo),
+    p('best', 'kobe-3', 'low', 289000, r(8), photo),
+  ]);
+  assert.equal(withPhotos.heights[0].sample.slug, 'best');
   assert.deepEqual(s.collections.map((c) => [c.slug, c.count]), [['kobe-3', 2], ['kobe-11', 1]]);
   assert.deepEqual(s.sizeRange, [40, 45]);
   assert.equal(homeSections([]).hero, null);

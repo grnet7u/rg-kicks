@@ -34,9 +34,11 @@ export default function HomePage() {
           </div>
         </div>
         {s?.hero && (
-          <Link to={`/product/${s.hero.slug}`} className="group relative grid place-items-center rounded-3xl border border-line bg-page/60 px-6 pb-24 pt-10">
+          <Link to={`/product/${s.hero.slug}`} className="group relative grid place-items-center rounded-3xl border border-line bg-page/60 px-6 pb-24 pt-24 sm:pt-32">
             <span aria-hidden="true" className="absolute inset-x-0 top-6 text-center text-6xl font-black uppercase tracking-tighter text-ink/[0.06] sm:text-8xl">{s.hero.category.name_en}</span>
-            <ShoeArt colors={s.hero.colors} height={s.hero.height} className="relative w-full max-w-md -rotate-12 drop-shadow-2xl transition duration-500 group-hover:-rotate-6 group-hover:scale-105" />
+            <span className="relative block w-full max-w-xs overflow-hidden rounded-2xl shadow-2xl transition duration-500 group-hover:scale-105">
+              <ProductImage product={s.hero} />
+            </span>
             <span className="glass absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-semibold">★ {averageRating(s.hero.rating).toFixed(1)} · {t('home.topPick')}</span>
             <span className="glass absolute bottom-4 right-4 grid rounded-2xl px-4 py-2 text-right text-sm">
               <span className="font-semibold">{s.hero.name}</span>
@@ -70,7 +72,9 @@ export default function HomePage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 {s.heights.map((h) => (
                   <Link key={h.height} to={`/shop?height=${h.height}`} className="group relative grid gap-2 overflow-hidden rounded-3xl border border-line bg-surface p-5 hover:border-ink">
-                    <ShoeArt colors={h.sample?.colors ?? ['grey', 'white']} height={h.height} className="w-full transition duration-300 group-hover:-translate-y-1 group-hover:-rotate-3" />
+                    {h.sample
+                      ? <span className="block overflow-hidden rounded-2xl transition duration-300 group-hover:-translate-y-1"><ProductImage product={h.sample} /></span>
+                      : <ShoeArt colors={['grey', 'white']} height={h.height} className="w-full transition duration-300 group-hover:-translate-y-1 group-hover:-rotate-3" />}
                     <span className="flex items-baseline justify-between">
                       <span className="text-lg font-bold">{t(`filters.quick.${h.height}`)}</span>
                       <span className="text-sm text-muted">{t('home.count', { n: h.count })}</span>

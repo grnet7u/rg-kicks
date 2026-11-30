@@ -15,7 +15,8 @@ export function homeSections(rows) {
     hero: byRating[0] ?? null,
     topRated: byRating.filter((p) => p.rating).slice(0, 3),
     onSale: rows.filter((p) => p.compare_at_mnt),
-    heights: HEIGHTS.map((h) => ({ height: h, count: rows.filter((p) => p.height === h).length, sample: rows.find((p) => p.height === h) ?? null })),
+    // Sample = best-rated product of that height that has a photo; null keeps the illustration.
+    heights: HEIGHTS.map((h) => ({ height: h, count: rows.filter((p) => p.height === h).length, sample: byRating.find((p) => p.height === h && p.product_images?.length) ?? null })),
     collections: [...collections.values()].sort((a, b) => a.slug.localeCompare(b.slug, 'en', { numeric: true })),
     sizeRange: sizeRange(rows),
   };

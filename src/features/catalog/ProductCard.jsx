@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { usePreferences } from '../../lib/preferences.jsx';
 import { imageUrl } from './api.js';
@@ -8,11 +9,13 @@ export const sortedImages = (product) => [...(product.product_images ?? [])].sor
 
 export function ProductImage({ product, className = '' }) {
   const image = sortedImages(product)[0];
-  if (image) {
+  const [failed, setFailed] = useState(null); // storage_path that failed to load
+  if (image && failed !== image.storage_path) {
     // contain + white: the whole shoe stays visible even for non-square (4:5) photos.
-    return <img src={imageUrl(image)} alt={image.alt || product.name} className={`aspect-square w-full bg-white object-contain ${className}`} />;
+    return <img src={imageUrl(image)} alt={image.alt || product.name} onError={() => setFailed(image.storage_path)}
+      className={`aspect-square w-full bg-white object-contain ${className}`} />;
   }
-  // Original illustration until an approved photo is uploaded.
+  // Original illustration until an approved photo is uploaded (or when it fails to load).
   return (
     <div role="img" aria-label={product.name} className={`relative grid aspect-square w-full place-items-center overflow-hidden bg-ink/5 text-ink [container-type:inline-size] ${className}`}>
       <span aria-hidden="true" className="absolute inset-x-0 top-[12%] truncate px-2 text-center text-[13cqw] font-black uppercase leading-none tracking-tight text-ink/[0.07]">
