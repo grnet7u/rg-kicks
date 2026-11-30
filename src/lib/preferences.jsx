@@ -25,8 +25,9 @@ export function PreferencesProvider({ children }) {
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
-    // null = follow OS via CSS color-scheme: light dark
-    document.documentElement.style.colorScheme = theme ?? '';
+    // null = follow the OS; styles.css maps data-theme to the light/dark colour switches
+    if (theme) document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
   }, [theme]);
 
   const value = {

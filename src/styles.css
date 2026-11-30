@@ -18,6 +18,20 @@
   color-scheme: light dark;
 }
 
+/* An explicit light/dark choice (data-theme, set by preferences.jsx and index.html) beats the OS setting.
+   The build rewrites light-dark() into --lightningcss-light/--lightningcss-dark switches that only follow
+   the OS media query, so the choice must flip those switches too, not just color-scheme. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+}
+
 body {
   min-height: 100svh;
   color: var(--color-ink);
@@ -56,6 +70,25 @@ body::after {
   --court: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 940 500' fill='none' stroke='black' stroke-width='3'%3E%3Crect x='2' y='2' width='936' height='496'/%3E%3Cline x1='470' y1='2' x2='470' y2='498'/%3E%3Ccircle cx='470' cy='250' r='60'/%3E%3Ccircle cx='470' cy='250' r='20'/%3E%3Crect x='2' y='170' width='190' height='160'/%3E%3Ccircle cx='192' cy='250' r='60'/%3E%3Cpath d='M2 30H140A237 237 0 0 1 140 470H2'/%3E%3Crect x='748' y='170' width='190' height='160'/%3E%3Ccircle cx='748' cy='250' r='60'/%3E%3Cpath d='M938 30H800A237 237 0 0 0 800 470H938'/%3E%3C/svg%3E");
   mask: var(--court) center 62% / min(1400px, 150vw) auto no-repeat;
   -webkit-mask: var(--court) center 62% / min(1400px, 150vw) auto no-repeat;
+}
+
+/* Soft glow around the court lines: the same drawing, thicker and blurred inside the SVG mask
+   (a CSS filter would be cut off by the mask). It breathes slowly; reduced motion keeps it still. */
+#root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: light-dark(rgb(13 14 16 / 0.06), rgb(255 255 255 / 0.14));
+  --court-glow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 940 500'%3E%3Cfilter id='g' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3Cg fill='none' stroke='black' stroke-width='9' filter='url%28%23g%29'%3E%3Crect x='2' y='2' width='936' height='496'/%3E%3Cline x1='470' y1='2' x2='470' y2='498'/%3E%3Ccircle cx='470' cy='250' r='60'/%3E%3Ccircle cx='470' cy='250' r='20'/%3E%3Crect x='2' y='170' width='190' height='160'/%3E%3Ccircle cx='192' cy='250' r='60'/%3E%3Cpath d='M2 30H140A237 237 0 0 1 140 470H2'/%3E%3Crect x='748' y='170' width='190' height='160'/%3E%3Ccircle cx='748' cy='250' r='60'/%3E%3Cpath d='M938 30H800A237 237 0 0 0 800 470H938'/%3E%3C/g%3E%3C/svg%3E");
+  mask: var(--court-glow) center 62% / min(1400px, 150vw) auto no-repeat;
+  -webkit-mask: var(--court-glow) center 62% / min(1400px, 150vw) auto no-repeat;
+  animation: court-glow 6s ease-in-out infinite alternate;
+}
+@keyframes court-glow {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }
 
 /* Slowly drifting light glows behind the content. */
