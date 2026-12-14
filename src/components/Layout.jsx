@@ -7,6 +7,7 @@ import { SIZE_CHART_URL } from '../features/catalog/sizeGuide.js';
 import ChatWidget from '../features/chat/ChatWidget.jsx';
 import { useWishlist } from '../features/wishlist/WishlistProvider.jsx';
 import { usePreferences } from '../lib/preferences.jsx';
+import BrandMark from './BrandMark.jsx';
 import Icon from './Icon.jsx';
 
 // Icon buttons carry their text in aria-label (screen readers) and title (hover tooltip).
@@ -37,7 +38,7 @@ export default function Layout() {
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-surface/75 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:gap-x-4 sm:px-6 sm:py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight sm:text-xl">R&amp;G kicks</Link>
+          <Link to="/" className="text-lg sm:text-xl"><BrandMark /></Link>
           <nav className="order-3 flex md:order-none" aria-label="Main">
             <NavLink to="/" end className={navClass}><Icon name="home" className="hidden sm:block" />{t('nav.home')}</NavLink>
             <NavLink to="/shop" className={navClass}><Icon name="grid" className="hidden sm:block" />{t('nav.shop')}</NavLink>

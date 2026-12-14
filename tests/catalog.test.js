@@ -151,3 +151,38 @@ test('magnifier lens centres the zoomed point under the cursor', async () => {
   // Point (100,50) becomes (200,100) when zoomed; shifting by -110,-10 puts it at the lens centre (90,90).
   assert.equal(s.backgroundPosition, '-110px -10px');
 });
+
+test('heroTheme lets an explicit data-theme beat the OS and falls back to the OS otherwise', async () => {
+  const { heroTheme } = await import('../src/features/catalog/heroTheme.js');
+  assert.equal(heroTheme('dark', false), 'dark');
+  assert.equal(heroTheme('light', true), 'light');
+  assert.equal(heroTheme(undefined, true), 'dark');
+  assert.equal(heroTheme(undefined, false), 'light');
+  assert.equal(heroTheme('purple', true), 'dark');
+});
+
+test('paintTones maps tone 0 to ink and 1 to muted per theme, clamps, and keeps the phase slot', async () => {
+  const { HERO_PALETTE, paintTones } = await import('../src/features/catalog/heroTheme.js');
+  const out = new Float32Array([9, 9, 9, 0.42, 9, 9, 9, 0.7, 9, 9, 9, 0.1]);
+  paintTones(new Float32Array([0, 1, 5]), 'light', out);
+  assert.deepEqual([...out.slice(0, 3)].map((v) => Math.round(v * 255)), HERO_PALETTE.light.ink);
+  assert.deepEqual([...out.slice(4, 7)].map((v) => Math.round(v * 255)), HERO_PALETTE.light.muted);
+  assert.deepEqual([...out.slice(8, 11)].map((v) => Math.round(v * 255)), HERO_PALETTE.light.muted);
+  assert.equal(out[3], Math.fround(0.42));
+  assert.equal(out[7], Math.fround(0.7));
+  const dark = paintTones(new Float32Array([0]), 'dark');
+  assert.deepEqual([...dark.slice(0, 3)].map((v) => Math.round(v * 255)), HERO_PALETTE.dark.ink);
+});
+
+test('hero palette mirrors the ink and muted tokens in styles.css', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { HERO_PALETTE } = await import('../src/features/catalog/heroTheme.js');
+  const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const hex = (rgb) => `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  for (const token of ['ink', 'muted']) {
+    const m = css.match(new RegExp(`--color-${token}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`));
+    assert.ok(m, `--color-${token} not found`);
+    assert.equal(hex(HERO_PALETTE.light[token]), m[1]);
+    assert.equal(hex(HERO_PALETTE.dark[token]), m[2]);
+  }
+});

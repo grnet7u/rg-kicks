@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
+import BrandMark from '../components/BrandMark.jsx';
 import Icon from '../components/Icon.jsx';
 import Status from '../components/Status.jsx';
 import { fetchFacetRows, fetchProducts } from '../features/catalog/api.js';
 import { formatMnt, parseFilters } from '../features/catalog/filters.js';
 import { averageRating, homeSections } from '../features/catalog/home.js';
 import HeroCarousel from '../features/catalog/HeroCarousel.jsx';
+import HeroParticles from '../features/catalog/HeroParticles.jsx';
 import ProductCard, { Price, ProductImage } from '../features/catalog/ProductCard.jsx';
 import ShoeArt from '../features/catalog/ShoeArt.jsx';
 import UpcomingReleases from '../features/catalog/UpcomingReleases.jsx';
@@ -29,14 +31,17 @@ export default function HomePage() {
         <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-ink/[0.04] blur-2xl" />
         <div className="relative grid content-center gap-5">
           <p className="eyebrow">{t('home.eyebrow')}</p>
-          <h1 className="text-4xl font-black leading-[0.95] tracking-tight sm:text-6xl">{t('home.title')}</h1>
+          <h1 className="text-4xl sm:text-6xl"><BrandMark /></h1>
           <p className="max-w-xl text-lg text-muted">{t('home.lead')}</p>
           <div className="flex flex-wrap gap-3">
             <Link to="/shop" className="btn btn-primary">{t('home.cta')}<Icon name="arrowRight" /></Link>
             <Link to="/shop?sale=sale" className="btn btn-ghost">{t('home.ctaSale')}</Link>
           </div>
         </div>
-        {s?.featured.length > 0 && <HeroCarousel products={s.featured} />}
+        {/* Particles hold the column while the catalog loads (or if it fails / has no featured picks). */}
+        {s?.featured.length > 0
+          ? <HeroCarousel products={s.featured} />
+          : <div className="relative min-h-72 overflow-hidden"><HeroParticles variant="cycle" /></div>}
       </section>
 
       <Status status={catalog.status} retry={catalog.retry}>
